@@ -1,0 +1,358 @@
+@layer components {
+  /* 行内文字链接（Viki 链接观感） */
+  .link {
+    color: var(--accent);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    text-underline-offset: 0.24em;
+    transition: color var(--duration-fast) var(--ease-out), text-decoration-color var(--duration-fast) var(--ease-out);
+  }
+
+  .link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.1em;
+  }
+
+  /* 按钮体系 */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 36px;
+    padding-inline: 1rem;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: var(--font-weight-medium);
+    color: var(--text-inverse);
+    background: var(--accent);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    color: var(--text-inverse);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 36px;
+    padding-inline: 1rem;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .btn-secondary:hover {
+    background: var(--background-secondary);
+  }
+
+  /* 顶栏图标按钮：移动端 36px，桌面 28px */
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+
+  .btn-icon:active {
+    background: var(--background-secondary);
+  }
+
+  @media (min-width: 640px) {
+    .btn-icon {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+    .btn-icon:hover,
+    .btn-icon:active {
+      background: var(--background-tertiary);
+    }
+  }
+
+  /* 跳转主内容链接 */
+  .skip-link {
+    position: fixed;
+    top: -4rem;
+    left: 1rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 14px;
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* 目录样式 */
+  .toc-link {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.25rem;
+    color: var(--text-tertiary);
+    text-decoration: none;
+    text-underline-offset: 4px;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .toc-link:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
+
+  .toc-link[aria-current="location"],
+  .toc-link[data-active="true"] {
+    color: var(--text-primary);
+  }
+
+  .toc-disclosure summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .toc-disclosure summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-disclosure summary svg {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .toc-disclosure[open] summary svg {
+    transform: rotate(90deg);
+  }
+}
+
+/* Expressive Code 外观向 Viki 代码块靠拢（需盖过库自带样式，保持无层级） */
+.expressive-code {
+  --ec-brdWd: 0px;
+  --ec-rd: var(--radius-md);
+  font-size: 0.875rem;
+  margin-block: 1.2em;
+}
+
+.expressive-code .frame {
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: var(--radius-md) !important;
+  background: var(--code-bg) !important;
+}
+
+.expressive-code .header {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--text-tertiary);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+}
+
+.expressive-code .frame:not(.has-title) .header {
+  display: none !important;
+}
+
+.expressive-code .frame.has-title .header {
+  height: auto !important;
+  padding: 0.6rem 1.5rem 0 !important;
+}
+
+.expressive-code .frame pre,
+.expressive-code pre {
+  margin: 0 !important;
+  padding: 2.2rem 1.5rem 1rem !important;
+  border: 0 !important;
+  border-radius: var(--radius-md);
+  background-color: var(--code-bg) !important;
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7142857;
+}
+
+.expressive-code .frame.has-title pre {
+  padding-top: 0.75rem !important;
+}
+
+.expressive-code code {
+  font-family: var(--font-mono);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.expressive-code .copy {
+  top: 0.5rem !important;
+  right: 0.75rem !important;
+  inset-inline-end: 0.75rem !important;
+}
+
+.expressive-code .copy button {
+  width: 22px !important;
+  height: 22px !important;
+  padding: 4px !important;
+  border: 0 !important;
+  border-radius: var(--radius-xs) !important;
+  background: transparent !important;
+  color: var(--text-tertiary) !important;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+
+.expressive-code .frame:hover .copy button,
+.expressive-code .copy button:focus-visible {
+  opacity: 1 !important;
+}
+
+.expressive-code .copy button:hover {
+  background: var(--background-tertiary) !important;
+  color: var(--text-primary) !important;
+}
+
+.expressive-code .copy button:active {
+  transform: scale(0.9);
+}
+
+@media (max-width: 639px) {
+  .expressive-code .frame .copy button {
+    opacity: 1 !important;
+  }
+}
+
+/* PhotoSwipe 灯箱细节 */
+.pswp {
+  --pswp-bg: rgb(0 0 0 / 0.86);
+  --pswp-root-z-index: 2000;
+}
+
+.pswp__img {
+  border-radius: 4px;
+}
+
+.pswp-alt-caption {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  max-width: min(80vw, 640px);
+  padding: 0.4em 0.9em;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  color: rgb(255 255 255 / 0.92);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.pswp-alt-caption[hidden] {
+  display: none !important;
+}
+
+/* Twikoo 轻量 token 覆盖 */
+#twikoo.twikoo,
+#twikoo .twikoo {
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  --twikoo-theme: var(--accent);
+}
+
+#twikoo a {
+  color: var(--accent);
+}
+
+#twikoo .tk-comment,
+#twikoo .tk-replies {
+  border-color: var(--border-secondary);
+}
+
+#twikoo .tk-main .tk-avatar .tk-avatar-img {
+  border-radius: 50%;
+}
+
+#twikoo input.tk-input,
+#twikoo textarea.tk-input,
+#twikoo .tk-input {
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  font-family: var(--font-sans);
+}
+
+#twikoo textarea.tk-input {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+@media (max-width: 639px) {
+  #twikoo input.tk-input,
+  #twikoo textarea.tk-input {
+    font-size: 16px;
+  }
+}
+
+#twikoo .tk-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+#twikoo button.tk-send {
+  background: var(--accent);
+  color: var(--text-inverse);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-medium);
+  box-shadow: none;
+}
+
+#twikoo button.tk-send:hover {
+  background: var(--accent-hover);
+}
+
+#twikoo .tk-action-link,
+#twikoo .tk-reply-btn {
+  color: var(--text-second);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#twikoo .tk-action-link:hover,
+#twikoo .tk-reply-btn:hover {
+  color: var(--accent);
+}
+
+#twikoo .tk-icon {
+  filter: none;
+}

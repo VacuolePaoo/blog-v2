@@ -1,0 +1,7 @@
+@supports (box-decoration-break: clone) {
+  @font-face {
+    font-family: "Noto Sans SC-Local";
+    font-weight: 100 900;
+    src: local("Noto Sans SC"), local("Noto Sans CJK SC");
+  }
+}
