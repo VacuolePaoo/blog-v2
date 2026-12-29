@@ -10,7 +10,7 @@
 
 @theme {
   /* 正文：macOS 优先苹果系统字体 → Inter 西文 → Noto Sans SC 中文 → sans-serif 兜底 */
-  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "InterVariable", "Inter", "Noto Sans SC", "Noto Sans SC-Local", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", "Noto Sans SC", "Noto Sans SC-Local", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   /* 标题：macOS 优先苹果系统字体 → Google Sans Flex 西文 → Noto Sans SC 中文 → sans-serif 兜底 */
   --font-heading: -apple-system, BlinkMacSystemFont, "PingFang SC", "Google Sans Flex", "Noto Sans SC", "Noto Sans SC-Local", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   --font-mono: "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -48,7 +48,6 @@
     font-synthesis: style;
     text-autospace: normal;
     font-optical-sizing: auto;
-    font-variant-alternates: styleset(open-digits, disambiguation, round-quotes-and-commas);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     overflow-wrap: break-word;

@@ -1,3 +1,4 @@
+/* 网络字体由 Google Fonts 阻塞加载；这里只保留本地 Noto Sans SC 作为异常兜底 */
 @supports (box-decoration-break: clone) {
   @font-face {
     font-family: "Noto Sans SC-Local";

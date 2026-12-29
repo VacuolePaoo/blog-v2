@@ -50,7 +50,7 @@
 
 ### 3.1 字体栈（`global.css`）
 
-- 正文：`-apple-system, BlinkMacSystemFont, "PingFang SC", "InterVariable", "Inter", "Noto Sans SC", "Noto Sans SC-Local", sans-serif`
+- 正文：`-apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", "Noto Sans SC", "Noto Sans SC-Local", sans-serif`
 - 标题：同栈并把 `"Google Sans Flex"` 插在中文之前（苹果系统字体 → Google Sans Flex → Noto Sans SC → sans-serif）
 - 代码：`"Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono", monospace`
 
@@ -58,15 +58,18 @@
 
 - **不用 `system-ui`**：Windows 上会命中微软雅黑，让 `sans-serif` 提前命中浏览器默认 Noto Sans SC；macOS 由 `-apple-system`/`PingFang SC` 优先。
 - **不写字体平滑**：不设 `-webkit-font-smoothing: antialiased`、`font-smooth`。
-- `html` 根元素：`font-synthesis: style`（只允许合成斜体，不合成粗体）、`font-variant-alternates: styleset(open-digits, disambiguation, round-quotes-and-commas)`、`text-autospace: normal`、`font-optical-sizing: auto`；`code/pre` 关闭 `text-autospace`。
+- `html` 根元素：`font-synthesis: style`（只允许合成斜体，不合成粗体）、`text-autospace: normal`、`font-optical-sizing: auto`；`code/pre` 关闭 `text-autospace`。
+- 使用 Google Fonts 的 Inter 裁剪版，不启用 `font-variant-alternates` / `styleset`（`ss01–ss03`、`cv01–cv14`、`zero`、`ordn` 等高级特性已被移除，`tnum`、`frac`、`calt`、`kern`、`locl` 仍可用）。
 - `<html lang="zh-CN">` 必须保留，确保简体中文字形（locl）正确；中文不使用假斜体强调。
 - 字号 16px 为基准，移动端表单控件 `font-size: 16px` 避免 iOS 聚焦缩放。
 
-### 3.2 字体加载（`BaseLayout.astro`）
+### 3.2 字体加载（`BaseLayout.astro` + `fonts.css`）
 
-- Inter 可变字体通过 `https://rsms.me/inter/inter.css` 非阻塞加载，定义 `"InterVariable"`。
-- Google Sans Flex、Noto Sans SC、Cascadia Code 通过 Google Fonts 中国域名 `https://fonts.googleapis.cn/css2?...&display=swap` 加载，并对 `fonts.gstatic.cn` 做 `preconnect`。
-- 本地 Noto Sans SC 兜底：在 `@supports (box-decoration-break: clone)` 内声明本地 `@font-face`（`"Noto Sans SC-Local"`），排在网络 Noto 之后，网络字体未就绪时回退系统字体，不阻塞首屏。
+- **目标：网络字体在首屏绘制前就位，不出现回退字体的先显后换**，不做自托管。
+- Inter、Google Sans Flex、Noto Sans SC、Cascadia Code 全部通过默认渲染阻塞的 Google Fonts 中国域名样式表加载，URL 使用 `display=block`（而非 `swap`），对 `fonts.googleapis.cn` 与 `fonts.gstatic.cn` 做 `preconnect`。
+- Inter 请求可变轴 `ital,opsz,wght@0,14..32,100..900;1,14..32,100..900`：单变量字体文件按 unicode-range 子集加载（`latin` 子集约 48–73KB），`wght` 100–900 连续可变，支持浅色 550 与深色 380/470/500/560，斜体轴避免合成斜体。
+- `font-display: block` 会在字体未就绪时暂缓文本绘制（最长约 3 秒后才退回回退字体），配合阻塞样式表，正常网络下首屏直接就是最终字体，不会出现“先显示一种字体再突变”。
+- 本地 Noto Sans SC 兜底：在 `@supports (box-decoration-break: clone)` 内声明本地 `@font-face`（`"Noto Sans SC-Local"`），排在网络 Noto 之后，网络字体异常超时时退回系统字体。
 - Google Sans Flex 请求可变轴 `opsz,wght@1..144,1..1000`；Inter 仅正文与数字用途；代码块只用 Cascadia Code。
 
 ### 3.3 字重体系（`tokens.css`）
