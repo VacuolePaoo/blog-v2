@@ -1,11 +1,23 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/post/PostList.astro';
+import Pagination from '../components/ui/Pagination.astro';
+import { site } from '../config/site';
+import { getSortedPosts } from '../utils/posts';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const posts = await getSortedPosts();
+const totalPages = Math.max(1, Math.ceil(posts.length / site.pageSize));
+const currentPosts = posts.slice(0, site.pageSize);
 ---
-
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout>
+  <header class="mb-12 space-y-3">
+    <h1 class="type-display">最近文章</h1>
+    <p class="text-sm text-text-second sm:text-base">共 {posts.length}篇</p>
+  </header>
+  <PostList posts={currentPosts} />
+  <Pagination
+    currentPage={1}
+    lastPage={totalPages}
+    nextUrl={totalPages > 1 ? '/page/2/' : undefined}
+  />
+</BaseLayout>

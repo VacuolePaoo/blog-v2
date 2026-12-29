@@ -1,0 +1,70 @@
+---
+import { parse } from 'yaml';
+import rawFriends from '../data/friends.yaml?raw';
+import type { FriendsData } from '../utils/friends';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const data = parse(rawFriends) as FriendsData;
+const categories = data.categories.filter((c) => c.links.length > 0);
+---
+<BaseLayout title="友链" description="与朋友们互相链接，交换彼此的注意力。">
+  <header class="mb-12 space-y-3">
+    <h1 class="type-display">友链</h1>
+    <p class="text-sm text-text-second sm:text-base">一些认真写字、分享生活的人。欢迎互换友链。</p>
+    <div class="flex flex-wrap gap-3 pt-2">
+      <button type="button" class="btn-primary" id="random-visit">随机串门</button>
+      <a href="/friends.opml" class="btn-secondary" data-no-swup>聚合订阅（OPML）</a>
+    </div>
+  </header>
+
+  <div class="space-y-12">
+    {categories.map((category) => (
+      <section>
+        <h2 class="type-section-title mb-5">{category.title}</h2>
+        <ul class="space-y-4" data-friends-list>
+          {category.links.map((friend) => (
+            <li class="flex items-start gap-3.5">
+              <img src={friend.avatar} alt={friend.name} class="mt-0.5 h-10 w-10 shrink-0 rounded-full bg-background-secondary object-cover no-lightbox" loading="lazy" width="40" height="40" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-baseline gap-2">
+                  <a href={friend.url} target="_blank" rel="noopener noreferrer" class="friend-name text-base font-medium text-accent underline-offset-4 hover:underline">{friend.name}</a>
+                  {friend.feed && (
+                    <a href={friend.feed} target="_blank" rel="noopener noreferrer" class="text-xs text-text-tertiary hover:text-accent" title="订阅该站 RSS">RSS</a>
+                  )}
+                </div>
+                <p class="mt-0.5 text-sm leading-relaxed text-text-second">{friend.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+<script>
+  function initFriendsInteractions() {
+    document.querySelectorAll<HTMLElement>('[data-friends-list]').forEach((list) => {
+      if (list.dataset.shuffled === 'true') return;
+      list.dataset.shuffled = 'true';
+      const items = Array.from(list.children) as HTMLElement[];
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      for (const item of items) list.appendChild(item);
+    });
+
+    const btn = document.getElementById('random-visit');
+    if (btn && btn.dataset.bound !== 'true') {
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.friend-name'));
+        if (links.length === 0) return;
+        const pick = links[Math.floor(Math.random() * links.length)];
+        window.open(pick.href, '_blank', 'noopener,noreferrer');
+      });
+    }
+  }
+  initFriendsInteractions();
+  document.addEventListener('astro:page-load', initFriendsInteractions);
+</script>

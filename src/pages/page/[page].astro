@@ -1,0 +1,43 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/post/PostList.astro';
+import Pagination from '../../components/ui/Pagination.astro';
+import { site } from '../../config/site';
+import { getSortedPosts, type Post } from '../../utils/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts();
+  const totalPages = Math.max(1, Math.ceil(posts.length / site.pageSize));
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
+    const page = i + 2;
+    return {
+      params: { page: String(page) },
+      props: {
+        currentPage: page,
+        totalPages,
+        pagePosts: posts.slice((page - 1) * site.pageSize, page * site.pageSize),
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const { currentPage, totalPages, pagePosts } = Astro.props as {
+  currentPage: number;
+  totalPages: number;
+  pagePosts: Post[];
+};
+---
+<BaseLayout title={`第 ${currentPage} 页`}>
+  <header class="mb-12 space-y-3">
+    <h1 class="type-display">最近文章</h1>
+    <p class="text-sm text-text-second sm:text-base">第 {currentPage}/{totalPages}页</p>
+  </header>
+  <PostList posts={pagePosts} />
+  <Pagination
+    currentPage={currentPage}
+    lastPage={totalPages}
+    prevUrl={currentPage === 2 ? '/' : `/page/${currentPage - 1}/`}
+    nextUrl={currentPage < totalPages ? `/page/${currentPage + 1}/` : undefined}
+  />
+</BaseLayout>

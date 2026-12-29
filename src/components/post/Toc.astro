@@ -1,0 +1,69 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+interface Props {
+  headings: Heading[];
+}
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+{items.length > 0 && (
+  <>
+    <nav class="toc-desktop" aria-label="文章目录">
+      <p class="mb-3 text-xs text-text-tertiary">目录</p>
+      <ul class="space-y-1">
+        {items.map((item) => (
+          <li>
+            <a
+              href={`#${item.slug}`}
+              data-toc-link
+              class={`toc-link ${item.depth === 3 ? 'pl-3' : ''}`}
+            >{item.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <details class="toc-disclosure toc-mobile mb-8 rounded-md border border-border-color bg-background-secondary">
+      <summary class="flex items-center justify-between rounded-md px-4 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-background-tertiary">
+        <span>本文目录</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </summary>
+      <ul class="space-y-1 px-4 pt-1 pb-3">
+        {items.map((item) => (
+          <li>
+            <a href={`#${item.slug}`} data-toc-link class={`toc-link ${item.depth === 3 ? 'pl-3' : ''}`}>{item.text}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </>
+)}
+<style>
+  .toc-desktop {
+    display: none;
+  }
+  @media (min-width: 1280px) {
+    .toc-desktop {
+      display: block;
+      position: fixed;
+      top: 50%;
+      left: calc(50% + 24rem + 1.5rem);
+      z-index: 10;
+      width: 15rem;
+      max-width: calc(50% - 24rem - 2.5rem);
+      max-height: 72vh;
+      overflow-y: auto;
+      transform: translateY(-50%);
+      scrollbar-width: none;
+    }
+    .toc-desktop::-webkit-scrollbar {
+      display: none;
+    }
+    .toc-mobile {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,16 @@
+---
+import type { Post } from '../../utils/posts';
+import PostItem from './PostItem.astro';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+{posts.length > 0 ? (
+  <div class="space-y-6">
+    {posts.map((post) => <PostItem post={post} />)}
+  </div>
+) : (
+  <p class="py-8 text-sm text-text-second">暂无文章。</p>
+)}

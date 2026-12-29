@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/post/PostList.astro';
+import { getCategories, getSortedPosts, type Post } from '../../utils/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts();
+  const categories = getCategories(posts);
+  return categories.map((item) => ({
+    params: { category: item.name },
+    props: {
+      name: item.name,
+      posts: posts.filter((p) => (p.data.category || '未分类') === item.name),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { name, posts } = Astro.props as { name: string; posts: Post[] };
+---
+<BaseLayout title={`分类：${name}`}>
+  <header class="mb-12 space-y-3">
+    <h1 class="type-display">{name}</h1>
+    <p class="text-sm text-text-second sm:text-base">
+      分类 · 共 {posts.length}篇 · <a href="/categories/" class="link">全部分类</a>
+    </p>
+  </header>
+  <PostList posts={posts} />
+</BaseLayout>

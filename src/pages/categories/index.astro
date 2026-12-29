@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCategories, getSortedPosts } from '../../utils/posts';
+
+const posts = await getSortedPosts();
+const categories = getCategories(posts);
+---
+<BaseLayout title="分类">
+  <header class="mb-8 space-y-3 sm:mb-12">
+    <h1 class="type-display">分类</h1>
+    <p class="text-sm text-text-second sm:text-base">共 {categories.length}个分类</p>
+  </header>
+  <ul class="space-y-1">
+    {categories.map((item) => (
+      <li>
+        <a
+          href={`/categories/${encodeURIComponent(item.name)}/`}
+          class="group flex items-center justify-between rounded-md px-2 py-1.5 transition-colors hover:bg-background-secondary"
+        >
+          <span class="text-text-primary text-base font-medium">{item.name}</span>
+          <span class="text-text-tertiary text-sm">{item.count}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
