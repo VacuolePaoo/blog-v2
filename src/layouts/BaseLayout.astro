@@ -1,0 +1,105 @@
+---
+import SearchModal from '../components/widget/SearchModal.svelte';
+import Header from '../components/ui/Header.astro';
+import Footer from '../components/ui/Footer.astro';
+import { site } from '../config/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  isArticle?: boolean;
+  lang?: string;
+}
+
+const {
+  title,
+  description = site.description,
+  isArticle = false,
+  lang = site.lang,
+} = Astro.props;
+
+const fullTitle = title ? `${title} - ${site.title}` : `${site.title} - ${site.subtitle}`;
+const canonicalUrl = new URL(Astro.url.pathname, site.url).toString();
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.title} RSS`} href="/rss.xml" />
+    <link rel="alternate" type="application/atom+xml" title={`${site.title} Atom`} href="/atom.xml" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.author.name} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content={isArticle ? 'article' : 'website'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:locale" content={site.locale} />
+    <meta name="twitter:card" content="summary" />
+    <slot name="head" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.cn" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+    <link rel="preconnect" href="https://rsms.me" crossorigin />
+    <link
+      href="https://fonts.googleapis.cn/css2?family=Cascadia+Code:ital,wght@0,200..700;1,200..700&family=Google+Sans+Flex:opsz,wght@1..144,1..1000&family=Noto+Sans+SC:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://rsms.me/inter/inter.css"
+      media="print"
+      onload="this.setAttribute('media', 'all')"
+    />
+    <noscript><link rel="stylesheet" href="https://rsms.me/inter/inter.css" /></noscript>
+
+    <script is:inline>
+      (function () {
+        try {
+          var mode = localStorage.getItem('theme') || 'system';
+          var dark = mode === 'dark' || (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col bg-background-color font-sans text-text">
+    <a href="#main" class="skip-link">跳到正文</a>
+    <Header />
+    <main id="main" class="mx-auto w-full max-w-[768px] flex-1 px-4 pt-8 pb-8 sm:px-6 sm:pt-12 sm:pb-12">
+      <slot />
+    </main>
+    <Footer />
+    <SearchModal client:idle />
+
+    <script>
+      import { commentConfig } from '../config/site';
+      import { initThemeController } from '../utils/client/theme';
+      import { initActiveNav, initMobileMenu } from '../utils/client/nav-active';
+      import { initLightbox } from '../utils/client/lightbox';
+      import { initHeadingAnchors } from '../utils/client/headings';
+      import { initTocSpy } from '../utils/client/toc';
+      import { initComments } from '../utils/client/comments';
+
+      initThemeController();
+      initActiveNav();
+      initMobileMenu();
+      initLightbox();
+      initHeadingAnchors();
+      initTocSpy();
+      initComments({
+        envId: commentConfig.envId,
+        cssPath: commentConfig.cssPath,
+        scriptPath: commentConfig.scriptPath,
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+---
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  prevUrl?: string;
+  nextUrl?: string;
+}
+const { currentPage, lastPage, prevUrl, nextUrl } = Astro.props;
+---
+{lastPage > 1 && (
+  <nav class="mt-12 flex items-center justify-between border-t border-border-secondary pt-6 text-sm" aria-label="分页">
+    {prevUrl ? (
+      <a href={prevUrl} class="text-text-second hover:text-accent">上一页</a>
+    ) : (
+      <span class="text-text-tertiary">上一页</span>
+    )}
+    <span class="text-[13px] text-text-second">第 {currentPage}/{lastPage}页</span>
+    {nextUrl ? (
+      <a href={nextUrl} class="text-text-second hover:text-accent">下一页</a>
+    ) : (
+      <span class="text-text-tertiary">下一页</span>
+    )}
+  </nav>
+)}

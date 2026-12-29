@@ -1,0 +1,70 @@
+---
+import { Icon } from 'astro-icon/components';
+import { navLinks, site, socialLinks } from '../../config/site';
+import ThemeToggle from './ThemeToggle.astro';
+
+const desktopNavClass =
+  'hidden rounded px-1.5 py-0.5 font-medium text-text-primary transition-colors active:bg-background-secondary sm:block sm:hover:bg-background-tertiary aria-[current=page]:bg-background-secondary';
+const mobileNavClass =
+  'block rounded px-2 py-2 text-base font-medium text-text-primary transition-colors active:bg-background-secondary aria-[current=page]:bg-background-secondary';
+---
+<header
+  id="site-header"
+  data-swup-persist
+  class="sticky top-0 z-40 mx-auto w-full max-w-[768px] select-none border-b border-border-color bg-background-color/72 backdrop-blur-sm"
+>
+  <div class="flex items-center justify-between px-4 py-0.5 sm:px-6 sm:py-2">
+    <a href="/" class="block min-w-0 content-center max-sm:min-h-9">
+      <div class="truncate text-sm font-semibold text-text-primary sm:text-base">{site.name}</div>
+      <p class="hidden text-xs leading-tight text-text-second sm:block">{site.subtitle}</p>
+    </a>
+    <nav aria-label="主导航" class="-mr-2 flex shrink-0 items-center text-sm sm:mr-0 sm:text-base">
+      {navLinks.map((link) => (
+        <a href={link.href} data-nav-link={link.href} class={desktopNavClass}>{link.label}</a>
+      ))}
+      {socialLinks.map((link) => (
+        <a
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-icon hidden sm:inline-flex"
+          aria-label={link.name}
+          title={link.name}
+        >
+          <Icon name={link.icon} size={18} />
+        </a>
+      ))}
+      <a href="/rss.xml" class="btn-icon hidden sm:inline-flex" aria-label="RSS 订阅" title="RSS 订阅" data-no-swup>
+        <Icon name="tabler:rss" size={18} />
+      </a>
+      <a href="/atom.xml" class="btn-icon hidden sm:inline-flex" aria-label="Atom 订阅" title="Atom 订阅" data-no-swup>
+        <Icon name="tabler:atom-2" size={18} />
+      </a>
+      <button type="button" class="btn-icon" data-open-search aria-label="搜索文章" title="搜索（Ctrl/⌘ K）">
+        <Icon name="tabler:search" size={18} />
+      </button>
+      <ThemeToggle />
+      <button
+        type="button"
+        class="btn-icon sm:hidden"
+        data-mobile-menu-toggle
+        aria-label="打开菜单"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Icon name="tabler:menu-2" size={20} />
+      </button>
+    </nav>
+  </div>
+  <div
+    id="mobile-menu"
+    hidden
+    class="absolute inset-x-0 top-full border-b border-border-color bg-background-color px-4 pt-1 pb-3 sm:hidden"
+  >
+    <nav class="flex flex-col" aria-label="移动端导航">
+      {navLinks.map((link) => (
+        <a href={link.href} data-nav-link={link.href} class={mobileNavClass}>{link.label}</a>
+      ))}
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import BaseLayout from './BaseLayout.astro';
+import Toc from '../components/post/Toc.astro';
+import License from '../components/post/License.astro';
+import PostNav from '../components/post/PostNav.astro';
+import Comments from '../components/post/Comments.astro';
+import DraftBadge from '../components/ui/DraftBadge.astro';
+import { formatChineseDate, formatDate } from '../utils/date';
+import { getWordCount, isStale, type Post } from '../utils/posts';
+import { resolveCoverImage } from '../utils/images';
+import katexCssUrl from 'katex/dist/katex.min.css?url';
+
+interface Props {
+  post: Post;
+  headings: { depth: number; slug: string; text: string }[];
+  prev?: Post;
+  next?: Post;
+}
+
+const { post, headings, prev, next } = Astro.props;
+
+const wordCount = getWordCount(post);
+const minutes = Math.max(1, Math.round(wordCount / 400));
+const cover = resolveCoverImage(post.data.image);
+const category = post.data.category || '未分类';
+const categoryHref = `/categories/${encodeURIComponent(category)}/`;
+const showUpdated = post.data.updated && post.data.updated.valueOf() !== post.data.published.valueOf();
+const stale = isStale(post);
+const mdUrl = `/posts/${post.id}.md`;
+---
+<BaseLayout title={post.data.title} description={post.data.description} isArticle lang={post.data.lang || 'zh-CN'}>
+  <Fragment slot="head">{post.data.katex && <link rel="stylesheet" href={katexCssUrl} />}</Fragment>
+  <article>
+    <header class="mb-8">
+      <h1 class="type-article-title">
+        {post.data.title}
+        {post.data.draft && <span class="ml-2 align-baseline"><DraftBadge /></span>}
+      </h1>
+      <div class="text-text-second mt-3 flex flex-wrap items-baseline gap-x-1 gap-y-1 text-sm sm:mt-4 sm:gap-x-2 sm:text-base">
+        <time datetime={post.data.published.toISOString()} class="shrink-0">{formatChineseDate(post.data.published)}</time>
+        {showUpdated && (
+          <span class="shrink-0">· 更新于 {formatChineseDate(post.data.updated!)}</span>
+        )}
+        <span aria-hidden="true" class="shrink-0">·</span>
+        <a href={categoryHref} class="meta-link shrink-0">#{category}</a>
+        <span aria-hidden="true" class="shrink-0">·</span>
+        <span class="shrink-0">{minutes}分钟</span>
+        <span aria-hidden="true" class="shrink-0">·</span>
+        <span class="shrink-0">{wordCount.toLocaleString('zh-CN')}字</span>
+        {post.data.tags.map((tag) => (
+          <span class="contents">
+            <span aria-hidden="true" class="shrink-0">·</span>
+            <a href={`/tags/${encodeURIComponent(tag)}/`} class="meta-link shrink-0">#{tag}</a>
+          </span>
+        ))}
+      </div>
+      {cover && (
+        <figure class="mt-6">
+          {typeof cover === 'string' ? (
+            <img src={cover} alt={post.data.title} class="w-full rounded-md no-lightbox" loading="eager" />
+          ) : (
+            <Image src={cover} alt={post.data.title} class="w-full rounded-md no-lightbox" loading="eager" />
+          )}
+        </figure>
+      )}
+      {stale && (
+        <div class="mt-6 flex items-start gap-2 rounded-md border border-border-color bg-background-secondary px-3.5 py-2.5 text-xs leading-relaxed text-text-second sm:text-[13px]">
+          <Icon name="tabler:clock" size={16} class="mt-0.5 shrink-0" />
+          <span>本文发布或更新距今已有一段时间，部分信息可能已过时，阅读时请注意甄别。</span>
+        </div>
+      )}
+    </header>
+
+    <Toc headings={headings} />
+
+    <div class="prose" data-lightbox-gallery>
+      <slot />
+    </div>
+
+    <div class="mt-8 flex items-center justify-between text-xs text-text-tertiary">
+      <span>最后更新：{formatDate(post.data.updated ?? post.data.published)}</span>
+      <a href={mdUrl} data-no-swup class="hover:text-accent">Markdown 原文</a>
+    </div>
+    <License extraNote={post.data.extraNote} />
+    <PostNav prev={prev} next={next} />
+    <Comments />
+  </article>
+</BaseLayout>
+<style>
+  .meta-link {
+    color: var(--text-second);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .meta-link:hover {
+    color: var(--accent);
+  }
+</style>

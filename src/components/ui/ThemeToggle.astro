@@ -1,0 +1,7 @@
+---
+import { Icon } from 'astro-icon/components';
+---
+<button type="button" class="btn-icon" data-theme-toggle aria-label="切换主题">
+  <span data-theme-icon="light" class="flex items-center"><Icon name="tabler:sun" size={18} /></span>
+  <span data-theme-icon="dark" class="flex items-center" hidden><Icon name="tabler:moon" size={18} /></span>
+</button>
