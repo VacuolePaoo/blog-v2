@@ -16,13 +16,14 @@ export function syncActiveNav(): void {
 
 let menuBound = false;
 
-function closeMobileMenu(): void {
+function closeMobileMenu(restoreFocus = false): void {
   const toggle = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
   const menu = document.getElementById('mobile-menu');
   if (!menu || menu.hidden) return;
   menu.hidden = true;
   toggle?.setAttribute('aria-expanded', 'false');
   toggle?.setAttribute('aria-label', '打开菜单');
+  if (restoreFocus) toggle?.focus();
 }
 
 /** 移动端折叠菜单：header 跨页保留，事件只绑定一次，换页时收起。 */
@@ -45,9 +46,15 @@ export function initMobileMenu(): void {
     if (target.closest('#mobile-menu a') || !target.closest('#mobile-menu')) closeMobileMenu();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeMobileMenu();
+    if (event.key === 'Escape') {
+      const menu = document.getElementById('mobile-menu');
+      if (menu && !menu.hidden) {
+        event.preventDefault();
+        closeMobileMenu(true);
+      }
+    }
   });
-  document.addEventListener('astro:page-load', closeMobileMenu);
+  document.addEventListener('astro:page-load', () => closeMobileMenu());
 }
 
 let bound = false;

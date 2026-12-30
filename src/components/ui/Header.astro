@@ -4,9 +4,9 @@ import { navLinks, site, socialLinks } from '../../config/site';
 import ThemeToggle from './ThemeToggle.astro';
 
 const desktopNavClass =
-  'hidden rounded px-1.5 py-0.5 font-medium text-text-primary transition-colors active:bg-background-secondary sm:block sm:hover:bg-background-tertiary aria-[current=page]:bg-background-secondary';
+  'hidden rounded px-1.5 py-0.5 font-medium text-text-primary transition-colors active:bg-background-secondary sm:block sm:hover:bg-background-tertiary aria-[current=page]:bg-background-secondary aria-[current=page]:font-semibold';
 const mobileNavClass =
-  'block rounded px-2 py-2 text-base font-medium text-text-primary transition-colors active:bg-background-secondary aria-[current=page]:bg-background-secondary';
+  'block rounded px-2 py-2 text-base font-medium text-text-primary transition-colors active:bg-background-secondary aria-[current=page]:bg-background-secondary aria-[current=page]:font-semibold';
 ---
 <header
   id="site-header"
@@ -16,11 +16,17 @@ const mobileNavClass =
   <div class="flex items-center justify-between px-4 py-0.5 sm:px-6 sm:py-2">
     <a href="/" class="block min-w-0 content-center max-sm:min-h-9">
       <div class="truncate text-sm font-semibold text-text-primary sm:text-base">{site.name}</div>
-      <p class="hidden text-xs leading-tight text-text-second sm:block">{site.subtitle}</p>
+      <p class="hidden text-2xs leading-tight text-text-second sm:block">{site.subtitle}</p>
     </a>
     <nav aria-label="主导航" class="-mr-2 flex shrink-0 items-center text-sm sm:mr-0 sm:text-base">
       {navLinks.map((link) => (
-        <a href={link.href} data-nav-link={link.href} class={desktopNavClass}>{link.label}</a>
+        <a href={link.href} data-nav-link={link.href} class={desktopNavClass}>
+          {/* 隐形的加粗副本占位，保证选中态字重变粗时导航项宽度不变 */}
+          <span class="grid">
+            <span class="invisible col-start-1 row-start-1 font-semibold" aria-hidden="true">{link.label}</span>
+            <span class="col-start-1 row-start-1">{link.label}</span>
+          </span>
+        </a>
       ))}
       {socialLinks.map((link) => (
         <a

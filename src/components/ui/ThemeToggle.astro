@@ -1,7 +1,58 @@
 ---
 import { Icon } from 'astro-icon/components';
 ---
-<button type="button" class="btn-icon" data-theme-toggle aria-label="切换主题">
-  <span data-theme-icon="light" class="flex items-center"><Icon name="tabler:sun" size={18} /></span>
-  <span data-theme-icon="dark" class="flex items-center" hidden><Icon name="tabler:moon" size={18} /></span>
-</button>
+<div class="theme-toggle relative flex items-center">
+  <button
+    type="button"
+    class="btn-icon"
+    data-theme-toggle
+    aria-label="切换主题"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="theme-menu"
+  >
+    <span data-theme-icon="light" class="flex items-center"><Icon name="tabler:sun" size={18} /></span>
+    <span data-theme-icon="dark" class="flex items-center" hidden><Icon name="tabler:moon" size={18} /></span>
+    <span data-theme-icon="system" class="flex items-center" hidden><Icon name="tabler:device-desktop" size={18} /></span>
+  </button>
+  <div id="theme-menu" class="theme-menu absolute top-full right-0 z-50 pt-1" role="menu" aria-label="主题选择">
+    <div class="min-w-32 rounded-md border border-border-color bg-background-color p-1 shadow-lg">
+      <button
+        type="button"
+        role="menuitemradio"
+        tabindex="-1"
+        aria-checked="false"
+        data-theme-option="light"
+        class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-text-primary transition-colors hover:bg-background-tertiary aria-checked:text-accent"
+      >
+        <Icon name="tabler:sun" size={16} />
+        <span class="flex-1 text-left">浅色</span>
+        <span data-theme-check class="flex items-center" hidden><Icon name="tabler:check" size={16} /></span>
+      </button>
+      <button
+        type="button"
+        role="menuitemradio"
+        tabindex="-1"
+        aria-checked="false"
+        data-theme-option="dark"
+        class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-text-primary transition-colors hover:bg-background-tertiary aria-checked:text-accent"
+      >
+        <Icon name="tabler:moon" size={16} />
+        <span class="flex-1 text-left">深色</span>
+        <span data-theme-check class="flex items-center" hidden><Icon name="tabler:check" size={16} /></span>
+      </button>
+      <button
+        type="button"
+        role="menuitemradio"
+        tabindex="-1"
+        aria-checked="false"
+        data-theme-option="system"
+        class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-text-primary transition-colors hover:bg-background-tertiary aria-checked:text-accent"
+      >
+        <Icon name="tabler:device-desktop" size={16} />
+        <span class="flex-1 text-left">跟随系统</span>
+        <span data-theme-check class="flex items-center" hidden><Icon name="tabler:check" size={16} /></span>
+      </button>
+    </div>
+  </div>
+</div>

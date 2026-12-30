@@ -97,9 +97,37 @@
   }
 
   function focusResult(index: number) {
-    activeIndex = index;
     const links = dialog?.querySelectorAll<HTMLAnchorElement>('a.search-result');
-    links?.[index]?.focus();
+    if (!links || links.length === 0) return;
+    const normalized = Math.min(Math.max(index, 0), links.length - 1);
+    activeIndex = normalized;
+    links[normalized]?.focus();
+  }
+
+  function onDialogKeydown(event: KeyboardEvent) {
+    const target = event.target as HTMLElement | null;
+    const fromInput = target?.tagName === 'INPUT';
+    const fromResult = target?.classList.contains('search-result') ?? false;
+    if (!fromInput && !fromResult) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (results.length === 0) return;
+      const links = dialog?.querySelectorAll<HTMLAnchorElement>('a.search-result');
+      const current = links ? Array.from(links).indexOf(document.activeElement as HTMLAnchorElement) : -1;
+      focusResult(current === -1 ? 0 : current + 1);
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      const links = dialog?.querySelectorAll<HTMLAnchorElement>('a.search-result');
+      const current = links ? Array.from(links).indexOf(document.activeElement as HTMLAnchorElement) : -1;
+      event.preventDefault();
+      if (current <= 0) {
+        activeIndex = 0;
+        input?.focus();
+        return;
+      }
+      focusResult(current - 1);
+    }
   }
 
   onMount(() => {
@@ -141,6 +169,7 @@
   bind:this={dialog}
   class="search-dialog"
   aria-label="站内搜索"
+  onkeydown={onDialogKeydown}
   onclick={(e) => {
     if (e.target === dialog) closeSearch();
   }}
@@ -151,17 +180,8 @@
       type="search"
       value={query}
       oninput={(e) => runSearch(e.currentTarget.value)}
-      onkeydown={(e) => {
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          if (results.length > 0) focusResult(Math.min(activeIndex + 1, results.length - 1));
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          if (results.length > 0) focusResult(Math.max(activeIndex - 1, 0));
-        }
-      }}
       placeholder="搜索标题、标签或正文…"
-      class="text-text-primary placeholder:text-text-tertiary w-full bg-transparent text-base outline-none"
+      class="text-text-primary placeholder:text-text-tertiary w-full bg-transparent text-base leading-6 outline-none"
       autocomplete="off"
     />
     <button type="button" class="btn-icon shrink-0" onclick={closeSearch} aria-label="关闭搜索">
@@ -171,13 +191,13 @@
 
   <div class="mt-3 max-h-[60vh] overflow-y-auto">
     {#if loadError}
-      <p class="text-text-second py-6 text-sm">{loadError}</p>
+      <p class="py-6 text-sm leading-5 text-text-second">{loadError}</p>
     {:else if !query.trim()}
-      <p class="text-text-tertiary py-6 text-xs leading-relaxed">输入关键词开始搜索，使用上下方向键选择，回车打开，Esc 关闭。</p>
+      <p class="py-6 text-2xs leading-relaxed text-text-tertiary">输入关键词开始搜索，使用上下方向键选择，回车打开，Esc 关闭。</p>
     {:else if loading && results.length === 0}
-      <p class="text-text-second py-6 text-sm">正在准备搜索索引…</p>
+      <p class="py-6 text-sm leading-5 text-text-second">正在准备搜索索引…</p>
     {:else if results.length === 0}
-      <p class="text-text-second py-6 text-sm">没有找到与「{query}」相关的文章。</p>
+      <p class="py-6 text-sm leading-5 text-text-second">没有找到与「{query}」相关的文章。</p>
     {:else}
       <ul class="space-y-1">
         {#each results as item, i (item.id)}
@@ -187,8 +207,8 @@
               class={`search-result block rounded-md px-3 py-2.5 no-underline ${i === activeIndex ? 'bg-background-secondary' : ''}`}
               onfocus={() => (activeIndex = i)}
             >
-              <span class="text-text-primary block text-[15px] leading-6 font-medium">{item.title}</span>
-              <span class="text-text-second mt-0.5 line-clamp-2 block text-xs leading-5">{item.description || item.category}</span>
+              <span class="block text-base leading-6 font-medium text-text-primary">{item.title}</span>
+              <span class="mt-0.5 line-clamp-2 block text-2xs leading-5 text-text-second">{item.description || item.category}</span>
             </a>
           </li>
         {/each}
