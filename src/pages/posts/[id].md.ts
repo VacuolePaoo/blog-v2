@@ -1,5 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getSortedPosts, type Post } from '../../utils/posts';
+import { readRawPostMarkdown } from '../../utils/posts-raw';
 
 export const prerender = true;
 
@@ -11,19 +12,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
   }));
 };
 
-export const GET: APIRoute<{ post: Post }> = ({ props }) => {
-  const { post } = props;
-  const fmLines = [
-    '---',
-    `title: ${JSON.stringify(post.data.title)}`,
-    `published: ${post.data.published.toISOString().slice(0, 10)}`,
-    ...(post.data.updated ? [`updated: ${post.data.updated.toISOString().slice(0, 10)}`] : []),
-    ...(post.data.category ? [`category: ${JSON.stringify(post.data.category)}`] : []),
-    ...(post.data.tags.length ? [`tags: ${JSON.stringify(post.data.tags)}`] : []),
-    '---',
-    '',
-  ];
-  return new Response(`${fmLines.join('\n')}${(post.body ?? '').trim()}\n`, {
+export const GET: APIRoute<{ post: Post }> = async ({ props }) => {
+  const content = await readRawPostMarkdown(props.post);
+  return new Response(content, {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
       'X-Robots-Tag': 'noindex',

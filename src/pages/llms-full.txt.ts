@@ -1,28 +1,16 @@
 import type { APIRoute } from 'astro';
-import { site } from '../config/site';
-import { getPostMarkdownUrl, getPostUrl, getSortedPosts } from '../utils/posts';
+import { getSortedPosts } from '../utils/posts';
+import { readRawPostMarkdown } from '../utils/posts-raw';
 
 export const prerender = true;
 
-export const GET: APIRoute = async (context) => {
-  const origin = (context.site ?? new URL(site.url)).origin;
+export const GET: APIRoute = async () => {
   const posts = await getSortedPosts();
-  const sections = [
-    '# Vacuole Blog (Full Content Index)',
-    '',
-    `Site: ${origin}/`,
-    '',
-    ...posts.flatMap((post) => [
-      `## ${post.data.title}`,
-      '',
-      `URL: ${origin}${getPostUrl(post)}`,
-      `Markdown: ${origin}${getPostMarkdownUrl(post)}`,
-      '',
-      (post.body ?? '').trim(),
-      '',
-    ]),
-  ];
-  return new Response(sections.join('\n'), {
+  const rawPosts = await Promise.all(
+    posts.map(async (post) => (await readRawPostMarkdown(post)).trim()),
+  );
+  const content = rawPosts.filter(Boolean).join('\n\n');
+  return new Response(`${content}\n`, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 };
