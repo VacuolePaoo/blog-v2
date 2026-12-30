@@ -1,5 +1,8 @@
 nodeLinker: hoisted
 packageImportMethod: copy
+overrides:
+  '@takumi-rs/core': 2.23.1
+  '@takumi-rs/helpers': 2.23.1
 minimumReleaseAgeExclude:
   - '@astrojs/runtime@0.1.6'
   - '@astrojs/vite-plugin-astro@0.1.9'
