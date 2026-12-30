@@ -14,6 +14,8 @@
   /* 标题：macOS 优先苹果系统字体 → Google Sans Flex 西文 → Noto Sans SC 中文 → sans-serif 兜底 */
   --font-heading: -apple-system, BlinkMacSystemFont, "PingFang SC", "Google Sans Flex", "Noto Sans SC", "Noto Sans SC-Local", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   --font-mono: "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  /* 与 Viki 一致：relaxed 行高为 1.75 */
+  --leading-relaxed: 1.75;
 }
 
 @theme inline {
@@ -40,10 +42,33 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
+
+  /* Tailwind 式字号刻度：text-2xs / text-sm / text-xl 等，固定整数 px */
+  --text-2xs: var(--font-size-2xs);
+  --text-2xs--line-height: 16px;
+  --text-xs: var(--font-size-xs);
+  --text-xs--line-height: 20px;
+  --text-sm: var(--font-size-sm);
+  --text-sm--line-height: 20px;
+  --text-base: var(--font-size-base);
+  --text-base--line-height: 24px;
+  --text-lg: var(--font-size-lg);
+  --text-lg--line-height: 28px;
+  --text-xl: var(--font-size-xl);
+  --text-xl--line-height: 28px;
+  --text-2xl: var(--font-size-2xl);
+  --text-2xl--line-height: 32px;
+  --text-3xl: var(--font-size-3xl);
+  --text-3xl--line-height: 36px;
+  --text-4xl: var(--font-size-4xl);
+  --text-4xl--line-height: 40px;
+  --text-5xl: var(--font-size-5xl);
+  --text-5xl--line-height: 48px;
 }
 
 @layer base {
   :root {
+    font-size: var(--font-size-base);
     line-height: 1.6;
     font-synthesis: style;
     text-autospace: normal;
@@ -54,8 +79,8 @@
     word-wrap: break-word;
     scroll-behavior: smooth;
     scroll-padding-top: 4.5rem;
+    overflow-y: scroll;
     scrollbar-gutter: stable;
-    scrollbar-color: var(--border-tertiary) transparent;
     background-color: var(--background-color);
     color: var(--text);
     font-family: var(--font-sans);
@@ -99,7 +124,7 @@
     input,
     select,
     textarea {
-      font-size: 16px;
+      font-size: var(--font-size-base);
     }
   }
 }
@@ -113,4 +138,110 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* 滚动条：与 Viki 对齐的 6px 贴边窄条；滑块初始 4px 贴右，悬停加宽至 6px 并变色 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: var(--border-tertiary);
+  background-clip: padding-box;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+::-webkit-scrollbar-thumb:vertical {
+  border-left: 2px solid transparent;
+}
+
+::-webkit-scrollbar-thumb:vertical:hover {
+  border-left-width: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-tertiary);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--background-secondary);
+}
+
+/* 页面主滚动条：自绘固定叠加层，默认 4px 贴右，悬浮/拖动动画变宽到 6px 并变色 */
+html.has-custom-scrollbar {
+  padding-right: 6px;
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+html.has-custom-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.page-scrollbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  width: 12px;
+  touch-action: none;
+  opacity: 1;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+html:not(.has-custom-scrollbar) .page-scrollbar {
+  display: none;
+}
+
+.page-scrollbar[data-hidden='true'] {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.page-scrollbar__thumb {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  min-height: 32px;
+  border-radius: 999px;
+  background-color: var(--border-tertiary);
+  will-change: transform;
+  cursor: pointer;
+  transition:
+    width 180ms var(--ease-out),
+    background-color 180ms var(--ease-out);
+}
+
+.page-scrollbar:hover .page-scrollbar__thumb,
+.page-scrollbar.is-dragging .page-scrollbar__thumb {
+  width: 6px;
+  background-color: var(--text-tertiary);
+}
+
+.page-scrollbar.is-dragging .page-scrollbar__thumb {
+  background-color: var(--text-second);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :root:not(.has-custom-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-tertiary) var(--background-secondary);
+  }
+}
+
+/* 主题切换瞬间关闭全局过渡，颜色直接切换 */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }

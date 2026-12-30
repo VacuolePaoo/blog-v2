@@ -20,7 +20,7 @@
 
 | Token | 浅色 | 深色 | 用途 |
 |---|---|---|---|
-| `--background-color` | `oklch(0.99 0 0)` | `oklch(0.16 0 0)` | 页面底色 |
+| `--background-color` | `oklch(0.99 0 0)` | `#0d0d0d` | 页面底色（深浅色均与 Viki 实测一致） |
 | `--background-secondary` | `oklch(0.96 0 0)` | `oklch(0.2 0 0)` | 激活项、表头、卡片浅底 |
 | `--background-tertiary` | `oklch(0.94 0 0)` | `oklch(0.24 0 0)` | hover 底、按钮 hover |
 | `--background-quaternary` | `oklch(0.9 0 0)` | `oklch(0.36 0 0)` | 更强一级的底色 |
@@ -43,7 +43,7 @@
 - **语义提示色**：`--sem-note/tip/important/warning/caution`，浅色中低明度、深色抬高亮度，只用于提示块标题与边框。
 - **圆角**：`--radius-xs/sm/md/lg/xl = 2/4/6/8/12px`。按钮、代码块、表格容器 6px；图标按钮、行内 code 4px；弹窗 8px；代码块复制按钮 2px。
 - **动效**：`--duration-fast: 150ms`、`--duration-normal: 300ms`、`--ease-out: cubic-bezier(0.2, 0, 0, 1)`。
-- **选择与图片占位**：`--selection-bg`、`--image-bg` 随深浅色切换。
+- **选择与图片占位**：`--selection-bg`、`--image-bg` 随深浅色切换，深色 `--image-bg` 与浅色同取 Viki 的 `oklch(0.5 0 0 / 0.1)`。
 - **Tailwind 映射**：`global.css` 用 `@theme inline` 把以上变量映射为 `bg-background-color`、`bg-background-secondary/tertiary`、`text-text-primary/second/tertiary`、`border-border-color/secondary/tertiary`、`text-accent`、`ring-accent` 等语义类，优先使用语义类而非任意值。
 
 ## 3. 字体与字重
@@ -61,14 +61,14 @@
 - `html` 根元素：`font-synthesis: style`（只允许合成斜体，不合成粗体）、`text-autospace: normal`、`font-optical-sizing: auto`；`code/pre` 关闭 `text-autospace`。
 - 使用 Google Fonts 的 Inter 裁剪版，不启用 `font-variant-alternates` / `styleset`（`ss01–ss03`、`cv01–cv14`、`zero`、`ordn` 等高级特性已被移除，`tnum`、`frac`、`calt`、`kern`、`locl` 仍可用）。
 - `<html lang="zh-CN">` 必须保留，确保简体中文字形（locl）正确；中文不使用假斜体强调。
-- 字号 16px 为基准，移动端表单控件 `font-size: 16px` 避免 iOS 聚焦缩放。
+- 根字号固定 `16px`，让 Tailwind 布局间距与参考站基准一致；正文 `.prose` 单独按窄屏16px、桌面端17px响应，移动端表单控件 `font-size: 16px` 避免 iOS 聚焦缩放。
 
 ### 3.2 字体加载（`BaseLayout.astro` + `fonts.css`）
 
-- **目标：网络字体在首屏绘制前就位，不出现回退字体的先显后换**，不做自托管。
-- Inter、Google Sans Flex、Noto Sans SC、Cascadia Code 全部通过默认渲染阻塞的 Google Fonts 中国域名样式表加载，URL 使用 `display=block`（而非 `swap`），对 `fonts.googleapis.cn` 与 `fonts.gstatic.cn` 做 `preconnect`。
+- **目标：网络字体不阻塞首屏文本绘制**，使用 `font-display: swap` 先显示回退字体，再切换到网络字体；不做自托管。
+- Inter、Google Sans Flex、Noto Sans SC、Cascadia Code 全部通过 Google Fonts 中国域名样式表加载，URL 使用 `display=swap`，对 `fonts.googleapis.cn` 与 `fonts.gstatic.cn` 做 `preconnect`。
 - Inter 请求可变轴 `ital,opsz,wght@0,14..32,100..900;1,14..32,100..900`：单变量字体文件按 unicode-range 子集加载（`latin` 子集约 48–73KB），`wght` 100–900 连续可变，支持浅色 550 与深色 380/470/500/560，斜体轴避免合成斜体。
-- `font-display: block` 会在字体未就绪时暂缓文本绘制（最长约 3 秒后才退回回退字体），配合阻塞样式表，正常网络下首屏直接就是最终字体，不会出现“先显示一种字体再突变”。
+- `font-display: swap` 会在网络字体就绪前先用回退字体绘制文本，字体加载完成后替换为最终字体；这是为避免阻塞首屏绘制而接受的字体切换。
 - 本地 Noto Sans SC 兜底：在 `@supports (box-decoration-break: clone)` 内声明本地 `@font-face`（`"Noto Sans SC-Local"`），排在网络 Noto 之后，网络字体异常超时时退回系统字体。
 - Google Sans Flex 请求可变轴 `opsz,wght@1..144,1..1000`；Inter 仅正文与数字用途；代码块只用 Cascadia Code。
 
@@ -86,19 +86,38 @@
 - 等宽数字只用于侧栏状态卡片这类密集对齐数据；归档年龄、字数、篇数等稀疏数据使用默认字体。
 - 数字与中文单位之间不留空格（如 `共 3篇`、`约需 1分钟`、`345字`）。
 
-### 3.4 字体梯度（`typography.css` 的 `@utility`）
+### 3.4 字号刻度与标题梯度（`tokens.css`、`typography.css`）
+
+字号采用 Tailwind 式命名刻度，只保留实际使用到的档位，值全部为固定整数 px，不随根字号用 rem 缩放：
+
+| token | 值 | 工具类 | 行高 |
+|---|---|---|---|
+| `--font-size-2xs` | 12px | `text-2xs` | 16px |
+| `--font-size-xs` | 13px | `text-xs` | 20px |
+| `--font-size-sm` | 14px | `text-sm` | 20px |
+| `--font-size-base` | 16px | `text-base` | 24px |
+| `--font-size-lg` | 17px | `text-lg` | 28px |
+| `--font-size-xl` | 20px | `text-xl` | 28px |
+| `--font-size-2xl` | 24px | `text-2xl` | 32px |
+| `--font-size-3xl` | 30px | `text-3xl` | 36px |
+| `--font-size-4xl` | 36px | `text-4xl` | 40px |
+| `--font-size-5xl` | 48px | `text-5xl` | 48px |
+
+`global.css` 通过 `@theme inline` 映射为上述 Tailwind 风格字号类并配对固定 px 行高；不再定义 11px、15px 等未使用档位。组件按场景直接配合 `leading-*`、字重、颜色类使用。
+
+`typography.css` 只保留标题层级的组合工具类：
 
 | 类 | 字号 / 行高 | 字重 | 颜色 | 用途 |
 |---|---|---|---|---|
 | `type-display` | 30/36 → sm 36/40 | bold | primary | 首页、归档、分类/标签索引页 h1 |
+| `type-home-title` | `clamp(20px, 6.2vw, 26px)` / 1.25 → sm 36/40 | bold | primary | 首页个人介绍标题（配合 `home-title-row` 与头像 40/48px 固定尺寸） |
 | `type-article-title` | 24 → sm 30 → md 36 → lg 48，行高 1.3 | bold | primary | 文章页 h1 |
-| `type-section-title` | 20/28 → sm 24/32 | bold | primary | 区块标题、评论标题、友链分类名 |
-| `type-item-title` | 16/1.375 | medium | accent | 文章列表标题、归档条目 |
-| `type-body` | 16/1.6 | normal | primary | 通用正文 |
-| `type-sub` | 14→15 / 1.6 | normal | second | 引导说明、副文本 |
-| `type-meta` | 12/1.6 | normal | second | 列表 meta、日期、字数 |
+| `type-section-title` | 20/28 → sm 24/32 | bold | primary | 区块标题、评论标题、友链分类名、归档年份 |
+| `type-item-title` | 固定16px/22px | 500（浅深固定） | accent | 文章列表标题、归档条目 |
 
-- 标题统一 `text-wrap: balance`；语义标题字重派生自 `--font-weight-bold`，不在组件中写死数字。
+- 标题统一 `text-wrap: balance`；标题字重派生自 `--font-weight-bold`，不在组件中写死数字。
+- 其余正文、说明、meta 直接在组件使用字号工具类：说明文字 `text-sm leading-5 sm:text-base sm:leading-6`；文章页 meta `text-sm leading-5 sm:text-base sm:leading-6`；首页列表标题 `type-item-title`、摘要 `text-sm leading-relaxed`、meta `text-2xs leading-4`；目录标题 `text-2xs leading-4`、链接 14/20。
+- 固定整数 px 字号刻度避免根字号变化放大 `rem` 尺寸；`/` 根字号始终为 `16px`，`17px` 只作用于 `.prose` 的 `sm` 以上字号。
 
 ## 4. 布局与间距
 
@@ -106,24 +125,27 @@
 - 顶栏（`Header.astro`）：
   - `sticky top-0 z-40`、`border-b border-border-color`、`bg-background-color/72 backdrop-blur-sm`、`select-none`；
   - 内层 `flex items-center justify-between py-0.5 sm:py-2`；桌面高约 56px，移动 41px；
-  - 左侧品牌：站名 `text-sm sm:text-base font-semibold` + 副标题 `hidden sm:block text-xs`；
-  - 桌面导航 `hidden sm:block`：`px-1.5 py-0.5 rounded font-medium`，hover `bg-background-tertiary`，当前页 `aria-current="page"` 时 `bg-background-secondary`；
+  - 左侧品牌：站名 `text-sm sm:text-base font-semibold` + 副标题 `hidden sm:block text-2xs`；
+  - 桌面导航 `hidden sm:block`：`px-1.5 py-0.5 rounded font-medium`，hover `bg-background-tertiary`，当前页 `aria-current="page"` 时 `bg-background-secondary` + `font-semibold`；
   - 右侧图标：社交与 RSS/Atom 只在 `sm` 以上显示，移动端仅显示搜索、主题切换、菜单按钮；图标按钮 `.btn-icon` 移动 36×36、桌面 28×28，圆角 4px，无默认底色，hover/active 才出现灰底；
   - 移动菜单 `#mobile-menu`：点击汉堡按钮展开，绝对定位在顶栏下方，背景与边框吃 token，切页、点击链接、点击外部或 Esc 自动收起。
 - 页脚（`Footer.astro`）：四行结构——头像 + 站名、副标题、CC 协议说明、版权 + 基于 Astro；`border-t`，左右与内容列对齐。
+- 导航文本：未选中项统一 `font-medium`；当前项 `aria-current="page"` 时字重升为 `font-semibold` 并加 `background-secondary` 底；桌面导航用「可见文本 + 隐形 semibold 副本」的 grid 叠放占位，选中态切换字重时项宽不变。右侧图标按钮按下时图标 `scale(0.9)` 缩放（`--duration-fast`）。
+- 主题切换（`ThemeToggle`）：按钮图标按 `light → dark → system` 顺序轮换，依次展示太阳 / 月亮 / 桌面图标；悬浮按钮或其下拉菜单（以及键盘聚焦）时显示三项下拉菜单（浅色 / 深色 / 跟随系统，当前项 accent 色 + 勾选），点击按钮或菜单项后只要指针仍在菜单组件上就保持显示；切换主题时给 `html` 临时加 `theme-switching` 关闭全局过渡，颜色即时切换。
 - 页面节奏：页面头部 `mb-12 space-y-3`；列表条目间距 `space-y-6`；归档年份区块间距 `space-y-10` 级别；正文段落上下边距 1.25em。
+- 首页头部（对齐 Viki）：外层 `home-page-stack`（24/32px）；个人信息区 `home-intro-stack`（12/24px），标题使用 `home-title-row` + `type-home-title`，头像 40/48px 固定尺寸、与文字间距 12px，移动端字号 `clamp(20px, 6.2vw, 26px)` 保持单行，`sm` 起 36/40；简介复用 `.prose.prose-single`（窄屏16px、桌面端17px、行高1.75，首尾段无边距）；下方 `border-t border-border-secondary` 分割线；「最近文章」区 `list-section-stack`（16/24px），标题使用 `text-xl leading-7 font-semibold text-text-primary`；列表条目间距 `list-stack`（24px）；分页使用 `pagination-bar`（上边距 48px、内边距 24px）。
 
 ## 5. 正文排版（`.prose`）
 
-基准：字号 17px、行高 1.75、字重 normal、颜色 `--text-primary`、左对齐、`overflow-wrap: anywhere`。
+基准：窄屏字号16px、桌面端17px、行高1.75、字重 normal、颜色 `--text-primary`、左对齐、`overflow-wrap: anywhere`。
 
 - 段落：`margin-block: 1.25em`，`text-wrap: wrap`，孤儿/寡行控制 2。
-- 标题：h2 `24px`、`margin-top 3em`（相对 16px 基准约 48px）、`margin-bottom 1.5em`；h3 `20px`、上 32px 下 12px；h4 `17px`；h1 不在正文中出现。h2/h3 字重 semibold，颜色 primary。标题锚点 `#` 放在标题行内右侧，默认隐藏、hover 标题时显示，hover 锚点下划线，点击更新 URL hash。
+- 标题：h2 窄屏24px、桌面端约26px，`margin-top 3em`、`margin-bottom 1.5em`；h3 窄屏20px、桌面端约21px，上32px下12px；h4 窄屏16px、桌面端17px；h1 不在正文中出现。h2/h3 字重 semibold，颜色 primary。标题锚点 `#` 放在标题行内右侧，默认隐藏、hover 标题时显示，hover 锚点下划线，点击更新 URL hash。
 - 加粗：semibold 550/500，primary 色；行内斜体：正常斜体，primary 色 80% 不透明。
 - 链接：accent 色、medium 500，默认无下划线，hover 下划线（偏移 `0.24em`）；外链自动带目标属性。
 - 行内代码：Cascadia Code、`14.875px`、medium 500、`background-color: var(--background-secondary)`、`1px solid var(--border-color)` 边框、4px 圆角、`0.15em 0.35em` 内边距。
-- 引用块：无左边框；`::before` 用 Viki 实测大引号 SVG mask（11×9），左内边距 1.2em 让出引号位置；文字 `16px`、斜体、`--text-second`。
-- 列表：`ul/ol` 16px/1.75，上 20px、左内距 26px；`li` 上下 8px；marker 为 tertiary/secondary 色。
+- 引用块：无左边框；`::before` 用 Viki 实测大引号 SVG mask（11×9），左内边距 1.2em 让出引号位置；文字随正文为窄屏16px、桌面端17px，斜体、`--text-second`。
+- 列表：`ul/ol` 随正文为窄屏16px、桌面端17px，行高1.75，上20px、左内距26px；`li` 上下8px；marker为tertiary/secondary色。
 - 表格：外层可横向滚动（`display:block; overflow-x:auto`），表格 14px、边框 `1px var(--border-color)`、6px 圆角、表头 `background-secondary`、th 600、单元格 `0.75em 1em`、`white-space: nowrap`；行分隔用 border-color；移动端保持可横滑不撑破布局。
 - 提示块（`:::note` 等）：1px 语义色浅边框 + 低透明度语义浅底、6px 圆角、左侧无粗竖条；标题为语义色 medium，正文 15px。
 - 代码块（Expressive Code，`astro.config.mjs` + `overrides.css`）：
@@ -137,10 +159,10 @@
 
 ## 6. 组件规范
 
-- **文章列表条目（PostItem）**：整块 `<a>`，圆角 4px，active 底色 secondary；标题 `type-item-title`（16/500 accent，平衡换行，hover 下划线，长词断行）；摘要 14px/secondary/1.625、两行截断；meta 12px/secondary，顺序为日期（同年 `M.D`，跨年 `YYYY.M.D`）· 分类 · 约需 N分钟 · N字，间隔 6px。
-- **归档条目（ArchiveItem）**：两列网格 `auto minmax(0,1fr)`（sm：`5rem minmax(0,1fr)`），日期 `M.D` 14px secondary，标题 16/500 accent hover 下划线；外层年份组带 `border-l-2 border-border-secondary pl-4 sm:pl-6`，行上下 `py-2 sm:py-1.5`，无摘要。
-- **文章页头部（PostLayout）**：h1 `type-article-title`；meta `text-sm sm:text-base text-text-second`，格式 `YYYY 年 M 月 D 日 · 更新于 … · #分类 · N分钟 · N字 · #标签…`，meta 内链接 secondary hover accent；meta 下方为 `.prose`；文末给出最后更新时间与 Markdown 原文链接；然后 License、PostNav、Comments。
-- **目录（Toc）**：桌面 `fixed` 于正文右侧 `left: calc(50% + 24rem + 1.5rem)`、宽 240px、`max-height: 72vh` 超出可滚；标题「目录」12px tertiary；条目 14px/500/20px tertiary，hover 主文字+下划线，当前项 `aria-current` 主文字色。移动端收起为 `<details class="toc-disclosure">` 卡片（`background-secondary`、6px 圆角、summary 显示「本文目录」+ 箭头旋转）。
+- **文章列表条目（PostItem）**：整块 `<a>`，圆角4px，active底色secondary；条目内垂直间距移动端4px、`sm`起6px；标题 `type-item-title` 固定16px、22px 行高、500（浅深固定）、accent，平衡换行，hover下划线，长词断行；摘要 `text-sm leading-relaxed text-text-second`，两行截断；meta `text-2xs leading-4 text-text-second`，顺序为日期（同年 `M.D`，跨年 `YYYY.M.D`）·分类·约需N分钟·N字，元素间隔6px、换行2px；条目间距 `list-stack`（24px）。
+- **归档条目（ArchiveItem）**：两列网格 `auto minmax(0,1fr)`（sm：`5rem minmax(0,1fr)`），日期 `text-2xs leading-4 sm:text-sm sm:leading-5 text-text-second`，标题 `type-item-title`，hover下划线；外层年份组带 `border-l-2 border-border-secondary pl-4 sm:pl-6`，行上下 `py-2 sm:py-1.5`，无摘要。
+- **文章页头部（PostLayout）**：h1 `type-article-title`；meta `text-sm leading-5 sm:text-base sm:leading-6 text-text-second`，格式 `YYYY 年 M 月 D 日 · 更新于 … · #分类 · N分钟 · N字 · #标签…`，meta 内链接 secondary hover accent；meta 下方为 `.prose`；文末给出最后更新时间与 Markdown 原文链接（`text-2xs leading-4 text-text-tertiary`）；然后 License、PostNav、Comments。
+- **目录（Toc）**：桌面 `fixed` 于正文右侧 `left: calc(50% + 384px + 24px)`、宽 240px、`max-height: 72vh` 超出可滚；标题「目录」`text-2xs leading-4` tertiary；条目 14px/500/20px tertiary，hover 主文字+下划线，当前项 `aria-current` 主文字色。移动端收起为 `<details class="toc-disclosure">` 卡片（`background-secondary`、6px 圆角、summary `text-sm leading-5` 显示「本文目录」+ 箭头旋转）。
 - **翻页（PostNav）**：左右两栏无卡片边框，hover 标题变 accent；图标 `tabler:arrow-badge-left/right`。
 - **许可协议（License）**：浅灰卡片 `bg-background-secondary` 圆角 6px，含 CC 图标与协议说明，frontmatter `extraNote` 用分隔线附加。
 - **按钮**：`.btn-primary`（accent 底、inverse 字、36px 高、6px 圆角、hover accent-hover）、`.btn-secondary`（透明底、1px border-color、primary 字、hover secondary 底）、`.btn-icon`（仅图标、无默认底色、hover 灰底）。
@@ -158,7 +180,7 @@
 - **防闪烁**：`<head>` 内联脚本在首屏绘制前读取 `localStorage.theme` 与 `prefers-color-scheme`，提前给 `<html>` 加上 `dark` 类；同时输出 `<meta name="color-scheme" content="light dark">`。
 - **`color-scheme` 用 CSS 声明**：根 `:root { color-scheme: light }`、`html.dark { color-scheme: dark }`，不通过 JS 写内联 `style.colorScheme`。
 - **监听系统主题**：`matchMedia('(prefers-color-scheme: dark)')` 的 change 事件仅在用户处于「跟随系统」时重新应用主题，用户手动选择后不再被系统切换覆盖。
-- **主题持久化**：`theme.ts` 负责读写偏好、切换 `html.dark`、更新按钮 `aria-label` 与图标（浅色太阳、深色月亮，18px），并与 Swup 切页兼容（`data-swup-persist` 保留按钮状态）。
+- **主题持久化**：`theme.ts` 负责读写偏好（`light` / `dark` / `system`）、切换 `html.dark`、更新按钮 `aria-label`、图标（浅色太阳、深色月亮、跟随系统桌面图标）与下拉菜单当前项状态，并与 Swup 切页兼容（`data-swup-persist` 保留按钮状态）。
 
 ## 8. 交互、动效与响应式
 
@@ -174,7 +196,7 @@
 - **层级规则（Tailwind v4）**：
   - 会被 Tailwind 工具类覆盖的通用规则（根元素、`a`、`.link`、`.btn-*`、`.toc-*`、`.skip-link`）必须写在 `@layer base` / `@layer components` 中，否则未分层规则会压过 `@layer utilities`，导致 `hidden`、`sm:inline-flex`、`text-accent`、`hover:*` 等失效；
   - 针对第三方库（Expressive Code、PhotoSwipe、Twikoo）的覆盖保持**未分层**并带 `!important`，确保盖过库自带样式；
-  - `@utility type-*` 定义排版语义梯度，不散落在组件里。
-- 禁止在组件内写死 hex/rgb/oklch 色值、字号梯度与圆角；使用语义 token 与 Tailwind 类。
+  - 标题层级保留 `@utility type-*`；其他文本直接使用 Tailwind 式固定整数 px 字号工具类（`text-2xs`、`text-sm`、`text-base`、`text-xl` 等）配合 `leading-*`，不使用语义字号变量或语义正文类。
+- 禁止在组件内写死 hex/rgb/oklch 色值、字号梯度与圆角；颜色使用语义 token，字号使用整数 px 字号刻度与标题梯度类（不使用 rem 计算字号）。
 - 正文字体栈不出现 `system-ui`；不增加 `antialiased`/字体平滑；数字与中文单位不留空格。
 - `astro.config.mjs` 中的 EC 主题或插件变更后，若构建输出仍是旧主题/旧 CSS 资产名，需删除 `node_modules/.astro/data-store.json` 再 `pnpm build`，让 Content Layer 重新渲染 Markdown。

@@ -21,7 +21,7 @@
     gap: 0.375rem;
     height: 36px;
     padding-inline: 1rem;
-    font-size: 14px;
+    font-size: var(--font-size-sm);
     line-height: 20px;
     font-weight: var(--font-weight-medium);
     color: var(--text-inverse);
@@ -44,7 +44,7 @@
     gap: 0.375rem;
     height: 36px;
     padding-inline: 1rem;
-    font-size: 14px;
+    font-size: var(--font-size-sm);
     line-height: 20px;
     font-weight: var(--font-weight-medium);
     color: var(--text-primary);
@@ -79,6 +79,15 @@
     background: var(--background-secondary);
   }
 
+  /* 图标按下时缩放（对齐 Viki group-active:scale-90） */
+  .btn-icon svg {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .btn-icon:active svg {
+    transform: scale(0.9);
+  }
+
   @media (min-width: 640px) {
     .btn-icon {
       width: 1.75rem;
@@ -101,7 +110,7 @@
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: var(--font-size-sm);
   }
 
   .skip-link:focus {
@@ -114,9 +123,9 @@
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    line-height: 1.25rem;
+    line-height: 20px;
     color: var(--text-tertiary);
     text-decoration: none;
     text-underline-offset: 4px;
@@ -149,13 +158,22 @@
   .toc-disclosure[open] summary svg {
     transform: rotate(90deg);
   }
+
+  /* 主题切换下拉菜单：悬浮或键盘操作时由脚本控制显示，点击按钮不会关闭 */
+  .theme-toggle .theme-menu {
+    display: none;
+  }
+
+  .theme-toggle.is-menu-open .theme-menu {
+    display: block;
+  }
 }
 
 /* Expressive Code 外观向 Viki 代码块靠拢（需盖过库自带样式，保持无层级） */
 .expressive-code {
   --ec-brdWd: 0px;
   --ec-rd: var(--radius-md);
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
   margin-block: 1.2em;
 }
 
@@ -171,7 +189,7 @@
   background: transparent !important;
   color: var(--text-tertiary);
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: var(--font-size-2xs);
 }
 
 .expressive-code .frame:not(.has-title) .header {
@@ -192,7 +210,7 @@
   background-color: var(--code-bg) !important;
   color: var(--code-text);
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
   line-height: 1.7142857;
 }
 
@@ -267,7 +285,7 @@
   background: rgb(0 0 0 / 0.65);
   color: rgb(255 255 255 / 0.92);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--font-size-xs);
   line-height: 1.5;
   text-align: center;
   text-wrap: balance;
@@ -276,83 +294,4 @@
 
 .pswp-alt-caption[hidden] {
   display: none !important;
-}
-
-/* Twikoo 轻量 token 覆盖 */
-#twikoo.twikoo,
-#twikoo .twikoo {
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-sans);
-  --twikoo-theme: var(--accent);
-}
-
-#twikoo a {
-  color: var(--accent);
-}
-
-#twikoo .tk-comment,
-#twikoo .tk-replies {
-  border-color: var(--border-secondary);
-}
-
-#twikoo .tk-main .tk-avatar .tk-avatar-img {
-  border-radius: 50%;
-}
-
-#twikoo input.tk-input,
-#twikoo textarea.tk-input,
-#twikoo .tk-input {
-  background: var(--background-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  box-shadow: none;
-  font-family: var(--font-sans);
-}
-
-#twikoo textarea.tk-input {
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-@media (max-width: 639px) {
-  #twikoo input.tk-input,
-  #twikoo textarea.tk-input {
-    font-size: 16px;
-  }
-}
-
-#twikoo .tk-input:focus {
-  border-color: var(--accent);
-  outline: none;
-}
-
-#twikoo button.tk-send {
-  background: var(--accent);
-  color: var(--text-inverse);
-  border-radius: var(--radius-md);
-  font-weight: var(--font-weight-medium);
-  box-shadow: none;
-}
-
-#twikoo button.tk-send:hover {
-  background: var(--accent-hover);
-}
-
-#twikoo .tk-action-link,
-#twikoo .tk-reply-btn {
-  color: var(--text-second);
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-#twikoo .tk-action-link:hover,
-#twikoo .tk-reply-btn:hover {
-  color: var(--accent);
-}
-
-#twikoo .tk-icon {
-  filter: none;
 }

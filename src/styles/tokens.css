@@ -19,13 +19,42 @@
   --code-bg: oklch(0.97 0 0);
   --code-text: oklch(0.25 0 0);
 
-  /* 链接与强调色取 Viki 链接实测色 */
+  /* 主题色：取自 Viki --accent-color */
   --accent: #0071e3;
   --accent-hover: #005fc4;
   --accent-soft: color-mix(in oklab, var(--accent) 10%, transparent);
 
   --selection-bg: oklch(0.2 0 0 / 0.12);
-  --image-bg: oklch(0.42 0 0 / 0.1);
+  --image-bg: oklch(0.5 0 0 / 0.1);
+
+  /* 字号：Tailwind 式命名刻度，固定整数 px，只保留实际用到的档位 */
+  --font-size-2xs: 12px;
+  --font-size-xs: 13px;
+  --font-size-sm: 14px;
+  --font-size-base: 16px;
+  --font-size-lg: 17px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
+  --font-size-4xl: 36px;
+  --font-size-5xl: 48px;
+
+  /* 首页和文章列表的固定节奏，避免桌面根字号17px放大 rem 间距 */
+  --space-home-section: 24px;
+  --space-home-section-wide: 32px;
+  --space-home-intro: 12px;
+  --space-home-intro-wide: 24px;
+  --space-list-section: 16px;
+  --space-list-section-wide: 24px;
+  --space-list: 24px;
+  --space-list-item: 4px;
+  --space-list-item-wide: 6px;
+  --space-list-inline: 6px;
+  --space-home-title: 12px;
+  --space-pagination-top: 48px;
+  --space-pagination-inner: 24px;
+  --size-home-avatar: 40px;
+  --size-home-avatar-wide: 48px;
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -53,7 +82,8 @@
 }
 
 html.dark {
-  --background-color: oklch(0.16 0 0);
+  /* 页面底色取 Viki 深色实测值 lab(3.6999% 0 0) = #0d0d0d */
+  --background-color: #0d0d0d;
   --background-secondary: oklch(0.2 0 0);
   --background-tertiary: oklch(0.24 0 0);
   --background-quaternary: oklch(0.36 0 0);
@@ -72,12 +102,13 @@ html.dark {
   --code-bg: oklch(0.22 0 0);
   --code-text: oklch(0.8 0 0);
 
+  /* 主题色（深色）：取自 Viki --accent-color */
   --accent: #67adff;
   --accent-hover: #8bc0ff;
   --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
 
-  --selection-bg: oklch(0.95 0 0 / 0.2);
-  --image-bg: oklch(1 0 0 / 0.06);
+  --selection-bg: oklch(0.9 0 0 / 0.2);
+  --image-bg: oklch(0.5 0 0 / 0.1);
 
   --font-weight-normal: 380;
   --font-weight-medium: 470;
