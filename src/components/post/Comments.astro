@@ -1,6 +1,18 @@
 ---
 ---
-<section class="mt-12 border-t border-border-color pt-8" aria-label="评论区">
-  <h2 class="type-section-title mb-5">评论</h2>
-  <div id="twikoo"></div>
+
+<section
+  id="comments"
+  class="mt-12 border-t border-border-color pt-8"
+  aria-labelledby="comments-title"
+>
+  <h2 id="comments-title" class="type-section-title mb-5">
+    评论
+    <span
+      id="twikoo-comments-count"
+      class="comments-count-slot"
+      aria-live="polite"
+    ></span>
+  </h2>
+  <div id="tcomment" class="relative"></div>
 </section>
