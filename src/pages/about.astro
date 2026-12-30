@@ -5,7 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const about = await getEntry('spec', 'about');
 const Content = about ? (await render(about)).Content : null;
 ---
-<BaseLayout title="关于" description="关于液泡与作者。">
+<BaseLayout title="关于" description="了解液泡与作者 VacuolePao：一位喜欢折腾 Web 技术的学生，在这里记录生活日常、技术笔记和一点胡思乱想。">
   <header class="mb-8">
     <h1 class="type-display">关于</h1>
   </header>

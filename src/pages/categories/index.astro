@@ -5,10 +5,10 @@ import { getCategories, getSortedPosts } from '../../utils/posts';
 const posts = await getSortedPosts();
 const categories = getCategories(posts);
 ---
-<BaseLayout title="分类">
+<BaseLayout title="分类" description="浏览液泡的全部文章分类，按主题查找 VacuolePao 记录的生活日常、技术笔记与所思所想。">
   <header class="mb-8 space-y-3 sm:mb-12">
     <h1 class="type-display">分类</h1>
-    <p class="text-sm text-text-second sm:text-base">共 {categories.length}个分类</p>
+    <p class="text-sm leading-5 text-text-second sm:text-base sm:leading-6">共 {categories.length}个分类</p>
   </header>
   <ul class="space-y-1">
     {categories.map((item) => (
@@ -17,8 +17,8 @@ const categories = getCategories(posts);
           href={`/categories/${encodeURIComponent(item.name)}/`}
           class="group flex items-center justify-between rounded-md px-2 py-1.5 transition-colors hover:bg-background-secondary"
         >
-          <span class="text-text-primary text-base font-medium">{item.name}</span>
-          <span class="text-text-tertiary text-sm">{item.count}</span>
+          <span class="text-base leading-6 font-medium text-text-primary">{item.name}</span>
+          <span class="text-sm leading-5 text-text-tertiary">{item.count}</span>
         </a>
       </li>
     ))}

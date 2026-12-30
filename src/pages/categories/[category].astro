@@ -18,10 +18,10 @@ export const getStaticPaths = (async () => {
 
 const { name, posts } = Astro.props as { name: string; posts: Post[] };
 ---
-<BaseLayout title={`分类：${name}`}>
+<BaseLayout title={`分类：${name}`} description={`浏览液泡「${name}」分类下的全部文章，共 ${posts.length} 篇。`}>
   <header class="mb-12 space-y-3">
     <h1 class="type-display">{name}</h1>
-    <p class="text-sm text-text-second sm:text-base">
+    <p class="text-sm leading-5 text-text-second sm:text-base sm:leading-6">
       分类 · 共 {posts.length}篇 · <a href="/categories/" class="link">全部分类</a>
     </p>
   </header>

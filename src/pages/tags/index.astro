@@ -5,20 +5,20 @@ import { getSortedPosts, getTags } from '../../utils/posts';
 const posts = await getSortedPosts();
 const tags = getTags(posts);
 ---
-<BaseLayout title="标签">
+<BaseLayout title="标签" description="浏览液泡的全部文章标签，按关键词查找 VacuolePao 记录的生活日常、技术笔记与所思所想。">
   <header class="mb-8 space-y-3 sm:mb-12">
     <h1 class="type-display">标签</h1>
-    <p class="text-sm text-text-second sm:text-base">共 {tags.length}个标签</p>
+    <p class="text-sm leading-5 text-text-second sm:text-base sm:leading-6">共 {tags.length}个标签</p>
   </header>
   <ul class="flex flex-wrap gap-2">
     {tags.map((item) => (
       <li>
         <a
           href={`/tags/${encodeURIComponent(item.name)}/`}
-          class="text-text-primary inline-flex items-baseline gap-1.5 rounded-md px-2.5 py-1 text-base transition-colors hover:bg-background-secondary"
+          class="inline-flex items-baseline gap-1.5 rounded-md px-2.5 py-1 text-base leading-6 text-text-primary transition-colors hover:bg-background-secondary"
         >
           <span class="font-medium">#{item.name}</span>
-          <span class="text-text-tertiary text-xs">{item.count}</span>
+          <span class="text-2xs leading-4 text-text-tertiary">{item.count}</span>
         </a>
       </li>
     ))}
