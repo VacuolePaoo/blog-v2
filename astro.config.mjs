@@ -1,3 +1,4 @@
+import * as fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { satteri } from '@astrojs/markdown-satteri';
 import svelte from '@astrojs/svelte';
@@ -9,9 +10,62 @@ import { defineConfig } from 'astro/config';
 import astroExpressiveCode from 'astro-expressive-code';
 import icon from 'astro-icon';
 import sitemap from '@astrojs/sitemap';
+import astroTakumi from 'astro-takumi';
+import { OG_FONT_FAMILIES } from './src/components/takumi/theme.ts';
+import { site } from './src/config/site.ts';
+import { createOgRenderer } from './src/og/renderer.tsx';
 import { admonitionPlugin } from './src/plugins/admonition.ts';
 import { externalLinksPlugin } from './src/plugins/external-links.ts';
 import { katexPlugin } from './src/plugins/katex.ts';
+
+const readFont = (path) => {
+  let cache;
+  return () => (cache ??= fs.readFileSync(path));
+};
+
+const ogFonts = [
+  {
+    name: OG_FONT_FAMILIES[0],
+    data: readFont(
+      fileURLToPath(
+        import.meta.resolve('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'),
+      ),
+    ),
+  },
+  {
+    name: OG_FONT_FAMILIES[1],
+    weight: 400,
+    data: readFont(
+      fileURLToPath(
+        import.meta.resolve(
+          '@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-400-normal.woff2',
+        ),
+      ),
+    ),
+  },
+  {
+    name: OG_FONT_FAMILIES[1],
+    weight: 500,
+    data: readFont(
+      fileURLToPath(
+        import.meta.resolve(
+          '@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-500-normal.woff2',
+        ),
+      ),
+    ),
+  },
+  {
+    name: OG_FONT_FAMILIES[1],
+    weight: 600,
+    data: readFont(
+      fileURLToPath(
+        import.meta.resolve(
+          '@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-600-normal.woff2',
+        ),
+      ),
+    ),
+  },
+];
 
 export default defineConfig({
   site: 'https://www.vacu.top/',
@@ -74,6 +128,21 @@ export default defineConfig({
     }),
     svelte(),
     icon({ iconDir: 'src/assets/icons' }),
+    astroTakumi({
+      options: {
+        fonts: ogFonts,
+        fontFamilies: [...OG_FONT_FAMILIES],
+        format: 'jpeg',
+        quality: 72,
+        verbose: true,
+      },
+      render: createOgRenderer({
+        siteName: site.name,
+        siteBrand: site.brand,
+        siteSubtitle: site.subtitle,
+        siteHost: new URL(site.url).host,
+      }),
+    }),
     sitemap(),
     swup({
       containers: ['main'],
