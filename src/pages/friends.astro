@@ -10,7 +10,7 @@ const categories = data.categories.filter((c) => c.links.length > 0);
 <BaseLayout title="友链" description="与朋友们互相链接，交换彼此的注意力。">
   <header class="mb-12 space-y-3">
     <h1 class="type-display">友链</h1>
-    <p class="text-sm text-text-second sm:text-base">一些认真写字、分享生活的人。欢迎互换友链。</p>
+    <p class="text-sm leading-5 text-text-second sm:text-base sm:leading-6">一些认真写字、分享生活的人。欢迎互换友链。</p>
     <div class="flex flex-wrap gap-3 pt-2">
       <button type="button" class="btn-primary" id="random-visit">随机串门</button>
       <a href="/friends.opml" class="btn-secondary" data-no-swup>聚合订阅（OPML）</a>
@@ -27,9 +27,9 @@ const categories = data.categories.filter((c) => c.links.length > 0);
               <img src={friend.avatar} alt={friend.name} class="mt-0.5 h-10 w-10 shrink-0 rounded-full bg-background-secondary object-cover no-lightbox" loading="lazy" width="40" height="40" />
               <div class="min-w-0 flex-1">
                 <div class="flex items-baseline gap-2">
-                  <a href={friend.url} target="_blank" rel="noopener noreferrer" class="friend-name text-base font-medium text-accent underline-offset-4 hover:underline">{friend.name}</a>
+                  <a href={friend.url} target="_blank" rel="noopener noreferrer" class="friend-name text-base leading-6 font-medium text-accent underline-offset-4 hover:underline">{friend.name}</a>
                   {friend.feed && (
-                    <a href={friend.feed} target="_blank" rel="noopener noreferrer" class="text-xs text-text-tertiary hover:text-accent" title="订阅该站 RSS">RSS</a>
+                    <a href={friend.feed} target="_blank" rel="noopener noreferrer" class="text-2xs leading-4 text-text-tertiary hover:text-accent" title="订阅该站 RSS">RSS</a>
                   )}
                 </div>
                 <p class="mt-0.5 text-sm leading-relaxed text-text-second">{friend.description}</p>

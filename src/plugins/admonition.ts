@@ -23,7 +23,7 @@ export const admonitionPlugin: MdastPluginDefinition = {
     const rest = labelNode ? node.children.slice(1) : node.children;
 
     ctx.setField(node, 'data', {
-      hName: 'aside',
+      hName: 'div',
       hProperties: { className: ['admonition', `admonition-${node.name}`] },
     });
     ctx.setField(node, 'children', rest);

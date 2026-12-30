@@ -13,7 +13,7 @@ const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 {items.length > 0 && (
   <>
     <nav class="toc-desktop" aria-label="文章目录">
-      <p class="mb-3 text-xs text-text-tertiary">目录</p>
+      <p class="mb-3 text-2xs leading-4 text-text-tertiary">目录</p>
       <ul class="space-y-1">
         {items.map((item) => (
           <li>
@@ -27,7 +27,7 @@ const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
       </ul>
     </nav>
     <details class="toc-disclosure toc-mobile mb-8 rounded-md border border-border-color bg-background-secondary">
-      <summary class="flex items-center justify-between rounded-md px-4 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-background-tertiary">
+      <summary class="flex items-center justify-between rounded-md px-4 py-2.5 text-sm leading-5 font-medium text-text-primary transition-colors hover:bg-background-tertiary">
         <span>本文目录</span>
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
       </summary>
@@ -50,10 +50,10 @@ const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
       display: block;
       position: fixed;
       top: 50%;
-      left: calc(50% + 24rem + 1.5rem);
+      left: calc(50% + 384px + 24px);
       z-index: 10;
-      width: 15rem;
-      max-width: calc(50% - 24rem - 2.5rem);
+      width: 240px;
+      max-width: calc(50% - 384px - 40px);
       max-height: 72vh;
       overflow-y: auto;
       transform: translateY(-50%);

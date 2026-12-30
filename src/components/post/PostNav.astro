@@ -12,16 +12,16 @@ const { prev, next } = Astro.props;
     <div>
       {prev && (
         <a href={getPostUrl(prev)} class="group block">
-          <span class="block text-xs text-text-tertiary">上一篇</span>
-          <span class="mt-1 block text-[15px] leading-relaxed font-medium text-text-primary underline-offset-4 group-hover:text-accent group-hover:underline">{prev.data.title}</span>
+          <span class="block text-2xs leading-4 text-text-tertiary">上一篇</span>
+          <span class="mt-1 block text-base leading-relaxed font-medium text-text-primary underline-offset-4 group-hover:text-accent group-hover:underline">{prev.data.title}</span>
         </a>
       )}
     </div>
     <div class="sm:text-right">
       {next && (
         <a href={getPostUrl(next)} class="group block">
-          <span class="block text-xs text-text-tertiary">下一篇</span>
-          <span class="mt-1 block text-[15px] leading-relaxed font-medium text-text-primary underline-offset-4 group-hover:text-accent group-hover:underline">{next.data.title}</span>
+          <span class="block text-2xs leading-4 text-text-tertiary">下一篇</span>
+          <span class="mt-1 block text-base leading-relaxed font-medium text-text-primary underline-offset-4 group-hover:text-accent group-hover:underline">{next.data.title}</span>
         </a>
       )}
     </div>

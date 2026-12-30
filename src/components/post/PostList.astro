@@ -8,9 +8,9 @@ interface Props {
 const { posts } = Astro.props;
 ---
 {posts.length > 0 ? (
-  <div class="space-y-6">
+  <div class="list-stack">
     {posts.map((post) => <PostItem post={post} />)}
   </div>
 ) : (
-  <p class="py-8 text-sm text-text-second">暂无文章。</p>
+  <p class="py-8 text-sm leading-5 text-text-second">暂无文章。</p>
 )}

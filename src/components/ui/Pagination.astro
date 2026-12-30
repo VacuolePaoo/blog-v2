@@ -8,13 +8,13 @@ interface Props {
 const { currentPage, lastPage, prevUrl, nextUrl } = Astro.props;
 ---
 {lastPage > 1 && (
-  <nav class="mt-12 flex items-center justify-between border-t border-border-secondary pt-6 text-sm" aria-label="分页">
+  <nav class="pagination-bar border-t border-border-secondary text-sm leading-5" aria-label="分页">
     {prevUrl ? (
       <a href={prevUrl} class="text-text-second hover:text-accent">上一页</a>
     ) : (
       <span class="text-text-tertiary">上一页</span>
     )}
-    <span class="text-[13px] text-text-second">第 {currentPage}/{lastPage}页</span>
+    <span class="text-xs leading-5">第 {currentPage}/{lastPage}页</span>
     {nextUrl ? (
       <a href={nextUrl} class="text-text-second hover:text-accent">下一页</a>
     ) : (

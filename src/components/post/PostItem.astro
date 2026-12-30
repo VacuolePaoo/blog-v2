@@ -14,18 +14,17 @@ const category = post.data.category || '未分类';
 <article>
   <a
     href={getPostUrl(post)}
-    aria-label={post.data.title}
     class="group block rounded active:bg-background-secondary"
   >
-    <div class="flex flex-col gap-1">
+    <div class="list-item-stack">
       <div class="flex min-w-0 flex-1 items-start gap-2">
         <span
-          class="flex-1 text-base leading-snug font-medium text-balance text-accent underline-offset-4 [overflow-wrap:anywhere] group-hover:underline"
+          class="type-item-title flex-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline"
         >{post.data.title}</span>
         {post.data.draft && <DraftBadge />}
       </div>
-      <p class="text-text-second line-clamp-2 text-sm leading-relaxed">{getExcerpt(post, 140)}</p>
-      <div class="text-text-second flex shrink-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+      <p class="text-sm leading-relaxed text-text-second line-clamp-2">{getExcerpt(post, 140)}</p>
+      <div class="flex shrink-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-2xs leading-4 text-text-second">
         <time datetime={post.data.published.toISOString()} class="shrink-0">{formatListDate(post.data.published)}</time>
         <span aria-hidden="true">·</span>
         <span class="shrink-0">{category}</span>
