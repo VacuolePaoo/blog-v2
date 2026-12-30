@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import avatar from '../assets/images/avatar.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/post/PostList.astro';
 import Pagination from '../components/ui/Pagination.astro';
@@ -10,14 +12,37 @@ const totalPages = Math.max(1, Math.ceil(posts.length / site.pageSize));
 const currentPosts = posts.slice(0, site.pageSize);
 ---
 <BaseLayout>
-  <header class="mb-12 space-y-3">
-    <h1 class="type-display">最近文章</h1>
-    <p class="text-sm text-text-second sm:text-base">共 {posts.length}篇</p>
-  </header>
-  <PostList posts={currentPosts} />
-  <Pagination
-    currentPage={1}
-    lastPage={totalPages}
-    nextUrl={totalPages > 1 ? '/page/2/' : undefined}
-  />
+  <div class="home-page-stack">
+    <section class="home-intro-stack">
+      <h1 class="type-home-title home-title-row">
+        <Image
+          src={avatar}
+          alt="头像"
+          width={48}
+          height={48}
+          densities={[1, 2]}
+          loading="eager"
+          class="home-avatar"
+        />
+        你好，我是 VacuolePao 👋
+      </h1>
+      <div class="prose prose-single">
+        <p>
+          一位正在读书、喜欢折腾 Web 技术的学生，乐于用代码把奇思妙想变成现实。平时在这里记录生活日常、技术笔记和一点胡思乱想，相信记录本身就是意义。你可以在<a
+            href="/about/">关于</a
+          >页找到更多信息，欢迎到<a href="/friends/">友链</a>页交换友链，或是在文章里留下你的想法。
+        </p>
+      </div>
+    </section>
+    <div class="border-t border-border-secondary"></div>
+    <section class="list-section-stack">
+      <h2 class="text-xl leading-7 font-semibold text-text-primary">最近文章</h2>
+      <PostList posts={currentPosts} />
+      <Pagination
+        currentPage={1}
+        lastPage={totalPages}
+        nextUrl={totalPages > 1 ? '/page/2/' : undefined}
+      />
+    </section>
+  </div>
 </BaseLayout>
