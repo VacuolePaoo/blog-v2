@@ -1,3 +1,8 @@
+import {
+  type CommentCodeController,
+  setupCommentCodeRendering,
+  twikooPrismCdn,
+} from './comment-code';
 import { onPageMount } from './page-lifecycle';
 
 type TwikooModule = {
@@ -113,6 +118,7 @@ export function initComments(options: CommentMountOptions): void {
 
     let cancelled = false;
     let labelObserver: MutationObserver | null = null;
+    let codeController: CommentCodeController | null = null;
     const section = host.closest('section') ?? host;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -124,11 +130,14 @@ export function initComments(options: CommentMountOptions): void {
             labelCommentControls(host);
             labelObserver = new MutationObserver(() => labelCommentControls(host));
             labelObserver.observe(host, { childList: true, subtree: true });
+            codeController = setupCommentCodeRendering(host);
             return twikoo.init({
               el: host,
               envId: options.envId,
               path: location.pathname,
               lang: 'zh-CN',
+              prismCdn: twikooPrismCdn,
+              onCommentLoaded: () => codeController?.scan(),
             });
           })
           .catch((error) => {
@@ -143,6 +152,7 @@ export function initComments(options: CommentMountOptions): void {
       cancelled = true;
       observer.disconnect();
       labelObserver?.disconnect();
+      codeController?.destroy();
     };
   });
 }

@@ -169,7 +169,7 @@
 - **关于本文（PostAbout）**：浅灰卡片 `bg-background-secondary` 圆角 6px、无内部分隔线，`id="post-about"` 并通过 `aria-labelledby` 关联标题 `h2#post-about-title`（`text-xl` 加标题字重）；依次展示许可协议（`text-base`，链接用 `.link`）、标签行（`tabler:tags` 图标 + `#标签` 链接，`text-sm`，flex gap 分隔，无顿号或逗号）与 `extraNote`（`text-sm`）。
 - **按钮**：`.btn-primary`（accent 底、inverse 字、36px 高、6px 圆角、hover accent-hover）、`.btn-secondary`（透明底、1px border-color、primary 字、hover secondary 底）、`.btn-icon`（仅图标、无默认底色、hover 灰底）。
 - **搜索弹窗（SearchModal）**：原生 `<dialog>` 居中，背景 `--background-color`、1px 边框、8px 圆角、阴影随深浅色；输入框无边框不抢焦，结果条目 hover/键盘选中 `background-secondary` 圆角 6px；搜索索引首次打开时才拉取。
-- **评论（Comments）**：Twikoo 放在文章底部，懒加载；输入区、按钮、链接吃 token（accent 按钮、6px 圆角、secondary 输入底），无额外卡片嵌套。
+- **评论（Comments）**：Twikoo 放在文章底部，懒加载；输入区、按钮、链接吃 token（accent 按钮、6px 圆角、secondary 输入底），无额外卡片嵌套。评论正文中的代码块由博客侧按需用 Expressive Code 接管渲染（不改 Twikoo 源码，未接管或失败时保留原代码块），样式与正文代码块一致并隔离 Twikoo 的 `code`/`pre` 规则；Twikoo 后台高亮开关建议关闭，仅保留国内 CDN 作为兜底。
 - **友链页**：页头标题 + 描述 + 两按钮（主按钮随机串门、次按钮聚合订阅）；分类名用 `type-section-title`；列表项为头像 + accent 昵称（hover 下划线）+ 描述 + RSS 图标。
 - **分类/标签页**：索引页为带 hover 灰底的行/胶囊列表；详情页头部与首页同风格（`type-display` + 「分类/标签 · 共 N篇 · 全部分类/标签」）；文章列表复用 PostItem。
 - **草稿标识（DraftBadge）**：描边文字小徽标（禁删除线）。

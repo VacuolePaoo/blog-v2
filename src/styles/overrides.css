@@ -337,6 +337,43 @@
   }
 }
 
+/* Twikoo 评论代码块：博客接管后的 EC 渲染与原生代码块样式隔离 */
+.twikoo .tk-content pre code {
+  border: 0 !important;
+}
+
+.twikoo .tk-content .expressive-code {
+  max-width: 100%;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+.twikoo .tk-content .expressive-code pre {
+  font-size: var(--font-size-sm) !important;
+  line-height: 1.7142857 !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+.twikoo .tk-content .expressive-code pre > code {
+  padding: var(--ec-codePadBlk, 0.75rem) 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ec-codeFg, var(--code-text)) !important;
+  font-family: var(--ec-codeFontFml, var(--font-mono)) !important;
+  font-size: var(--ec-codeFontSize, 0.875rem) !important;
+  font-weight: var(--ec-codeFontWg, var(--font-weight-normal)) !important;
+  line-height: var(--ec-codeLineHt, 1.7142857) !important;
+  white-space: pre !important;
+  word-break: normal !important;
+}
+
+.twikoo .tk-content .expressive-code code::before,
+.twikoo .tk-content .expressive-code code::after {
+  content: none !important;
+}
+
 /* PhotoSwipe 灯箱细节 */
 .pswp {
   --pswp-bg: rgb(0 0 0 / 0.86);

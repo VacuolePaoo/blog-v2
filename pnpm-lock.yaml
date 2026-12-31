@@ -42,6 +42,9 @@ importers:
       '@orama/tokenizers':
         specifier: ^3.1.18
         version: 3.1.18
+      '@shikijs/themes':
+        specifier: ^4.8.2
+        version: 4.8.2
       '@swup/astro':
         specifier: ^1.8.0
         version: 1.8.0(rolldown@1.6.0)(supports-color@7.2.0)
@@ -63,6 +66,12 @@ importers:
       astro-takumi:
         specifier: ^2.0.4
         version: 2.0.4(csstype@3.2.4)
+      expressive-code:
+        specifier: ^0.44.4
+        version: 0.44.4
+      hast-util-to-html:
+        specifier: ^9.0.7
+        version: 9.0.7
       katex:
         specifier: ^0.19.4
         version: 0.19.4
@@ -72,6 +81,9 @@ importers:
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)
+      shiki:
+        specifier: ^4.8.2
+        version: 4.8.2
       svelte:
         specifier: ^5.63.0
         version: 5.63.0
