@@ -119,10 +119,12 @@
 
   /* 目录样式 */
   .toc-link {
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
+    display: block;
+    width: 100%;
     overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: left;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     line-height: 20px;
@@ -132,14 +134,47 @@
     transition: color var(--duration-fast) var(--ease-out);
   }
 
-  .toc-link:hover {
+  .toc-disclosure .toc-link:hover {
     color: var(--text-primary);
+    text-decoration: underline;
+  }
+
+  .toc-desktop .toc-link:hover {
     text-decoration: underline;
   }
 
   .toc-link[aria-current="location"],
   .toc-link[data-active="true"] {
     color: var(--text-primary);
+  }
+
+  .toc-desktop[data-expanded="true"] .toc-link:not([aria-current="location"]) {
+    color: var(--text-second);
+  }
+
+  .toc-item {
+    overflow: hidden;
+    max-height: 0;
+    margin-bottom: 0;
+    opacity: 0;
+    transition:
+      max-height 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      margin-bottom 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .toc-item.is-visible {
+    max-height: 2rem;
+    margin-bottom: 0.25rem;
+    opacity: 1;
+  }
+
+  @media (scripting: none) {
+    .toc-desktop .toc-item {
+      max-height: 2rem;
+      margin-bottom: 0.25rem;
+      opacity: 1;
+    }
   }
 
   .toc-disclosure summary {

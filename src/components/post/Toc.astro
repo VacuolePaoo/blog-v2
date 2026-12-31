@@ -9,18 +9,25 @@ interface Props {
 }
 const { headings } = Astro.props;
 const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const showCount = 5;
 ---
 {items.length > 0 && (
   <>
-    <nav class="toc-desktop" aria-label="文章目录">
-      <p class="mb-3 text-2xs leading-4 text-text-tertiary">目录</p>
-      <ul class="space-y-1">
-        {items.map((item) => (
-          <li>
+    <nav
+      class="toc-desktop opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100"
+      aria-label="文章目录"
+      data-expanded="false"
+    >
+      <p class="mb-4 text-2xs leading-4 font-medium text-text-tertiary">目录</p>
+      <ul class="text-sm">
+        {items.map((item, index) => (
+          <li class={`toc-item ${item.depth === 3 ? 'pl-3' : ''} ${index < showCount ? 'is-visible' : ''}`}>
             <a
               href={`#${item.slug}`}
               data-toc-link
-              class={`toc-link ${item.depth === 3 ? 'pl-3' : ''}`}
+              data-no-swup
+              title={item.text}
+              class="toc-link"
             >{item.text}</a>
           </li>
         ))}
