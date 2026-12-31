@@ -8,7 +8,7 @@ import { getSortedPosts, type Post } from '../../utils/posts';
 
 export const getStaticPaths = (async () => {
   const posts = await getSortedPosts();
-  const totalPages = Math.max(1, Math.ceil(posts.length / site.pageSize));
+  const totalPages = Math.max(1, Math.ceil(posts.length / site.date.pageSize));
   return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
     const page = i + 2;
     return {
@@ -16,7 +16,7 @@ export const getStaticPaths = (async () => {
       props: {
         currentPage: page,
         totalPages,
-        pagePosts: posts.slice((page - 1) * site.pageSize, page * site.pageSize),
+        pagePosts: posts.slice((page - 1) * site.date.pageSize, page * site.date.pageSize),
       },
     };
   });

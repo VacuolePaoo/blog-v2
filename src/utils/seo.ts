@@ -1,6 +1,6 @@
 import { site } from '../config/site';
 
-export const DEFAULT_LANG = site.lang;
+export const DEFAULT_LANG = site.info.lang;
 export const OG_IMAGE_FORMAT = 'jpeg';
 export const OG_IMAGE_TYPE = 'image/jpeg';
 export const OG_IMAGE_WIDTH = 1200;
@@ -15,7 +15,7 @@ export function toOgLocale(lang: string): string {
     const { language, region } = new Intl.Locale(lang).maximize();
     return region ? `${language}_${region}` : language;
   } catch {
-    return site.locale;
+    return site.info.locale;
   }
 }
 
@@ -24,7 +24,7 @@ export function serializeJsonLd(data: unknown): string {
 }
 
 /** Matches the file path emitted by astro-takumi for each generated page. */
-export function getOgImageUrl(pathname: string, siteUrl: string = site.url): string {
+export function getOgImageUrl(pathname: string, siteUrl: string = site.info.url): string {
   const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
   const normalized = pathname.replace(/^\/+/, '');
 

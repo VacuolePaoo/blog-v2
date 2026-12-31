@@ -8,8 +8,8 @@ import { site } from '../config/site';
 import { getSortedPosts } from '../utils/posts';
 
 const posts = await getSortedPosts();
-const totalPages = Math.max(1, Math.ceil(posts.length / site.pageSize));
-const currentPosts = posts.slice(0, site.pageSize);
+const totalPages = Math.max(1, Math.ceil(posts.length / site.date.pageSize));
+const currentPosts = posts.slice(0, site.date.pageSize);
 ---
 <BaseLayout>
   <div class="home-page-stack">

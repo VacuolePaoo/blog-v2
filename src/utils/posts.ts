@@ -105,12 +105,12 @@ export function getAdjacentPosts(posts: Post[], currentId: string) {
 }
 
 export function getAgeYears(): number {
-  const start = new Date(site.since).getTime();
+  const start = new Date(site.date.since).getTime();
   return Math.max(0, (Date.now() - start) / (365.25 * 86_400_000));
 }
 
 export function isStale(post: Post): boolean {
-  const warnDays = post.data.warnDays ?? site.defaultWarnDays;
+  const warnDays = post.data.warnDays ?? site.date.defaultWarnDays;
   const updated = post.data.updated ?? post.data.published;
   const days = (Date.now() - updated.getTime()) / 86_400_000;
   return days > warnDays;

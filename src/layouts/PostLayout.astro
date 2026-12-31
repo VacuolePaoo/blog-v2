@@ -34,10 +34,10 @@ const mdUrl = `/posts/${post.id}.md`;
 
 const description = getExcerpt(post);
 const updated = post.data.updated ?? post.data.published;
-const siteRoot = `${site.url.replace(/\/$/, '')}/`;
-const postUrl = new URL(getPostUrl(post), site.url).href;
-const categoryUrl = new URL(`/categories/${encodeURIComponent(category)}/`, site.url).href;
-const ogImageUrl = getOgImageUrl(getPostUrl(post), site.url);
+const siteRoot = `${site.info.url.replace(/\/$/, '')}/`;
+const postUrl = new URL(getPostUrl(post), site.info.url).href;
+const categoryUrl = new URL(`/categories/${encodeURIComponent(category)}/`, site.info.url).href;
+const ogImageUrl = getOgImageUrl(getPostUrl(post), site.info.url);
 const postJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -59,13 +59,13 @@ const postJsonLd = {
       },
       publisher: {
         '@type': 'Organization',
-        name: site.title,
+        name: site.info.title,
         logo: { '@type': 'ImageObject', url: new URL(site.author.avatar, siteRoot).href },
       },
       datePublished: post.data.published.toISOString(),
       dateModified: updated.toISOString(),
-      inLanguage: toHtmlLang(post.data.lang || site.lang),
-      isPartOf: { '@type': 'WebSite', '@id': `${siteRoot}#website`, name: site.title, url: siteRoot },
+      inLanguage: toHtmlLang(post.data.lang || site.info.lang),
+      isPartOf: { '@type': 'WebSite', '@id': `${siteRoot}#website`, name: site.info.title, url: siteRoot },
     },
     {
       '@type': 'BreadcrumbList',
@@ -83,7 +83,7 @@ const postJsonLd = {
   title={post.data.title}
   description={description}
   isArticle
-  lang={post.data.lang || site.lang}
+  lang={post.data.lang || site.info.lang}
   publishedTime={post.data.published}
   updatedTime={updated}
   category={post.data.category || undefined}

@@ -1,7 +1,7 @@
 ---
 import { licenseConfig, site } from '../../config/site';
 
-const startYear = new Date(site.since).getFullYear();
+const startYear = new Date(site.date.since).getFullYear();
 const currentYear = new Date().getFullYear();
 const yearText = startYear === currentYear ? `${currentYear}` : `${startYear}–${currentYear}`;
 ---
@@ -9,9 +9,9 @@ const yearText = startYear === currentYear ? `${currentYear}` : `${startYear}–
   <div class="flex flex-col gap-3">
     <div class="flex items-center gap-2">
       <img src={site.author.avatar} alt="" width="20" height="20" class="h-5 w-5 rounded-full no-lightbox" loading="lazy" />
-      <span class="text-base font-semibold text-text-primary">{site.name}</span>
+      <span class="text-base font-semibold text-text-primary">{site.info.name}</span>
     </div>
-    <span class="text-text-second">{site.subtitle}</span>
+    <span class="text-text-second">{site.info.subtitle}</span>
     <span class="text-2xs text-text-second">
       除特殊说明外，所有文章均以
       <a href={licenseConfig.url} target="_blank" rel="noopener noreferrer license" class="link">CC BY-NC-SA 4.0</a>

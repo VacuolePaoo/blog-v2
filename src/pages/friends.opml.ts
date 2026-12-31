@@ -21,7 +21,7 @@ export const GET: APIRoute = async () => {
     )
     .join('\n');
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0"><head><title>${escapeAttr(site.name)} 友链聚合订阅</title></head><body>\n${outlines}\n</body></opml>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0"><head><title>${escapeAttr(site.info.name)} 友链聚合订阅</title></head><body>\n${outlines}\n</body></opml>`;
   return new Response(xml, {
     headers: {
       'Content-Type': 'text/x-opml; charset=utf-8',

@@ -2,7 +2,7 @@
 import SearchModal from '../components/widget/SearchModal.svelte';
 import Header from '../components/ui/Header.astro';
 import Footer from '../components/ui/Footer.astro';
-import { site, socialLinks } from '../config/site';
+import { navigation, site } from '../config/site';
 import {
   getOgImageUrl,
   OG_IMAGE_HEIGHT,
@@ -29,9 +29,9 @@ interface Props {
 
 const {
   title,
-  description = site.description,
+  description = site.info.description,
   isArticle = false,
-  lang = site.lang,
+  lang = site.info.lang,
   publishedTime,
   updatedTime,
   category,
@@ -40,25 +40,25 @@ const {
   noindex = false,
 } = Astro.props;
 
-const fullTitle = title ? `${title} - ${site.title}` : `${site.title} - ${site.subtitle}`;
+const fullTitle = title ? `${title} - ${site.info.title}` : `${site.info.title} - ${site.info.subtitle}`;
 const ogTitle = title ?? fullTitle;
-const pageDescription = description.trim() || site.description;
+const pageDescription = description.trim() || site.info.description;
 const htmlLang = toHtmlLang(lang);
 const ogLocale = toOgLocale(htmlLang);
-const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, site.url).href;
-const ogImageUrl = getOgImageUrl(Astro.url.pathname, site.url);
-const siteRoot = `${site.url.replace(/\/$/, '')}/`;
+const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, site.info.url).href;
+const ogImageUrl = getOgImageUrl(Astro.url.pathname, site.info.url);
+const siteRoot = `${site.info.url.replace(/\/$/, '')}/`;
 const siteJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'WebSite',
       '@id': `${siteRoot}#website`,
-      name: site.title,
-      alternateName: [site.name, site.brand],
+      name: site.info.title,
+      alternateName: [site.info.name, site.info.brand],
       url: siteRoot,
-      description: site.description,
-      inLanguage: site.lang,
+      description: site.info.description,
+      inLanguage: site.info.lang,
       publisher: { '@id': `${siteRoot}#person` },
     },
     {
@@ -67,7 +67,7 @@ const siteJsonLd = {
       name: site.author.name,
       url: siteRoot,
       image: new URL(site.author.avatar, siteRoot).href,
-      sameAs: socialLinks.map((link) => link.href),
+      sameAs: navigation.filter((link) => link.href.startsWith('http')).map((link) => link.href),
     },
   ],
 };
@@ -78,11 +78,10 @@ const siteJsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href={site.info.favicon} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="alternate" type="application/rss+xml" title={`${site.title} RSS`} href="/rss.xml" />
-    <link rel="alternate" type="application/atom+xml" title={`${site.title} Atom`} href="/atom.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.info.title} RSS`} href="/rss.xml" />
+    <link rel="alternate" type="application/atom+xml" title={`${site.info.title} Atom`} href="/atom.xml" />
     <title>{fullTitle}</title>
     <meta name="description" content={pageDescription} />
     <meta name="author" content={site.author.name} />
@@ -98,7 +97,7 @@ const siteJsonLd = {
     <meta property="og:title" content={ogTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:site_name" content={site.title} />
+    <meta property="og:site_name" content={site.info.title} />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)} />

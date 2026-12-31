@@ -1,37 +1,42 @@
+import avatar from '../assets/images/avatar.jpg';
+import favicon from '../assets/images/favicon.png';
+
 export const site = {
-  name: 'VacuolePao',
-  brand: '液泡部落格',
-  title: '液泡',
-  subtitle: '记录所思所想，渴望与你共鸣。',
-  description:
-    'VacuolePao的个人博客——液泡部落格，记录生活日常、所思所想和技术内容。每一处都经过精心设计，为读者提供良好的观感和阅读体验。',
-  url: 'https://www.vacu.top',
-  lang: 'zh-CN',
-  locale: 'zh_CN',
+  info: {
+    name: 'VacuolePao',
+    brand: '液泡部落格',
+    title: '液泡',
+    subtitle: '记录所思所想，渴望与你共鸣。',
+    description:
+      'VacuolePao的个人博客——液泡部落格，记录生活日常、所思所想和技术内容。每一处都经过精心设计，为读者提供良好的观感和阅读体验。',
+    url: 'https://www.vacu.top',
+    lang: 'zh-CN',
+    locale: 'zh_CN',
+    favicon: favicon.src,
+  },
   author: {
     name: 'VacuolePao',
     motto: '一介书生，三尺微命。',
-    avatar: '/favicon.svg',
+    avatar: avatar.src,
   },
-  since: '2025-08-01',
-  defaultWarnDays: 180,
-  pageSize: 8,
+  date: {
+    since: '2025-08-01',
+    defaultWarnDays: 180,
+    pageSize: 8,
+  },
 } as const;
 
-export const navLinks = [
-  { label: '文章', href: '/' },
-  { label: '归档', href: '/archive/' },
-  { label: '友链', href: '/friends/' },
-  { label: '关于', href: '/about/' },
-] as const;
-
-export const socialLinks = [
+export const navigation = [
+  { label: '文章', href: '/', icon: 'tabler:file-text' },
+  { label: '归档', href: '/archive/', icon: 'tabler:archive' },
+  { label: '友链', href: '/friends/', icon: 'tabler:users' },
+  { label: '关于', href: '/about/', icon: 'tabler:user' },
   {
-    name: 'GitHub',
+    label: 'GitHub',
     href: 'https://github.com/vacuolepaoo',
     icon: 'fa7-brands:github',
   },
-  { name: 'Discord', href: 'https://dc.vacu.top/', icon: 'fa7-brands:discord' },
+  { label: 'Discord', href: 'https://dc.vacu.top/', icon: 'fa7-brands:discord' },
 ] as const;
 
 export const commentConfig = {

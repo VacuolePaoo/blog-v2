@@ -1,7 +1,10 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { navLinks, site, socialLinks } from '../../config/site';
+import { navigation, site } from '../../config/site';
 import ThemeToggle from './ThemeToggle.astro';
+
+const navLinks = navigation.filter((link) => !link.href.startsWith('http'));
+const socialLinks = navigation.filter((link) => link.href.startsWith('http'));
 
 const desktopNavClass =
   'hidden rounded px-1.5 py-0.5 font-medium text-text-primary transition-colors active:bg-background-secondary sm:block sm:hover:bg-background-tertiary aria-[current=page]:bg-background-secondary aria-[current=page]:font-semibold';
@@ -15,8 +18,8 @@ const mobileNavClass =
 >
   <div class="flex items-center justify-between px-4 py-0.5 sm:px-6 sm:py-2">
     <a href="/" class="block min-w-0 content-center max-sm:min-h-9">
-      <div class="truncate text-sm font-semibold text-text-primary sm:text-base">{site.name}</div>
-      <p class="hidden text-2xs leading-tight text-text-second sm:block">{site.subtitle}</p>
+      <div class="truncate text-sm font-semibold text-text-primary sm:text-base">{site.info.name}</div>
+      <p class="hidden text-2xs leading-tight text-text-second sm:block">{site.info.subtitle}</p>
     </a>
     <nav aria-label="主导航" class="-mr-2 flex shrink-0 items-center text-sm sm:mr-0 sm:text-base">
       {navLinks.map((link) => (
@@ -34,8 +37,8 @@ const mobileNavClass =
           target="_blank"
           rel="noopener noreferrer"
           class="btn-icon hidden sm:inline-flex"
-          aria-label={link.name}
-          title={link.name}
+          aria-label={link.label}
+          title={link.label}
         >
           <Icon name={link.icon} size={18} />
         </a>

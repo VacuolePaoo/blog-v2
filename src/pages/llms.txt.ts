@@ -7,7 +7,7 @@ export const prerender = true;
 const escapeLabel = (text: string) => text.replace(/[[\]]/g, '\\$&');
 
 export const GET: APIRoute = async (context) => {
-  const origin = (context.site ?? new URL(site.url)).origin;
+  const origin = (context.site ?? new URL(site.info.url)).origin;
   const posts = await getSortedPosts();
   const lines = posts.map(
     (post) => `- [${escapeLabel(post.data.title)}](${origin}${getPostUrl(post)})`,

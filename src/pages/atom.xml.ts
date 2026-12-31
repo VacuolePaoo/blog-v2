@@ -13,7 +13,7 @@ function escapeXml(value: string): string {
 }
 
 export const GET: APIRoute = async (context) => {
-  const origin = context.site ?? new URL(site.url);
+  const origin = context.site ?? new URL(site.info.url);
   const posts = await getSortedPosts();
   const selfUrl = new URL('/atom.xml', origin).toString();
   const entries = posts
@@ -25,7 +25,7 @@ export const GET: APIRoute = async (context) => {
     })
     .join('');
 
-  const xml = `<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>${origin}</id><title>${escapeXml(site.title)}</title><subtitle>${escapeXml(site.subtitle)}</subtitle><updated>${posts[0]?.data.published.toISOString() ?? new Date().toISOString()}</updated><link href="${selfUrl}" rel="self"/><link href="${origin}"/>${entries}</feed>`;
+  const xml = `<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>${origin}</id><title>${escapeXml(site.info.title)}</title><subtitle>${escapeXml(site.info.subtitle)}</subtitle><updated>${posts[0]?.data.published.toISOString() ?? new Date().toISOString()}</updated><link href="${selfUrl}" rel="self"/><link href="${origin}"/>${entries}</feed>`;
 
   return new Response(xml, {
     headers: { 'Content-Type': 'application/atom+xml; charset=utf-8' },

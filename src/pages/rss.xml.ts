@@ -8,9 +8,9 @@ export const prerender = true;
 export const GET: APIRoute = async (context) => {
   const posts = await getSortedPosts();
   return rss({
-    title: `${site.title} - ${site.subtitle}`,
-    description: site.description,
-    site: context.site ?? site.url,
+    title: `${site.info.title} - ${site.info.subtitle}`,
+    description: site.info.description,
+    site: context.site ?? site.info.url,
     trailingSlash: true,
     items: posts.map((post) => ({
       title: post.data.title,
