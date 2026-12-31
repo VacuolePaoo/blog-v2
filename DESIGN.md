@@ -129,7 +129,7 @@
   - 桌面导航 `hidden sm:block`：`px-1.5 py-0.5 rounded font-medium`，hover `bg-background-tertiary`，当前页 `aria-current="page"` 时 `bg-background-secondary` + `font-semibold`；
   - 右侧图标：社交与 RSS/Atom 只在 `sm` 以上显示，移动端仅显示搜索、主题切换、菜单按钮；图标按钮 `.btn-icon` 移动 36×36、桌面 28×28，圆角 4px，无默认底色，hover/active 才出现灰底；
   - 移动菜单 `#mobile-menu`：点击汉堡按钮展开，绝对定位在顶栏下方，背景与边框吃 token，切页、点击链接、点击外部或 Esc 自动收起。
-- 页脚（`Footer.astro`）：四行结构——头像 + 站名、副标题、CC 协议说明、版权 + 基于 Astro；`border-t`，左右与内容列对齐。
+- 页脚（`Footer.astro`）：四行结构——头像 + 站名、副标题、CC 协议说明、版权；`border-t`，左右与内容列对齐。
 - 导航文本：未选中项统一 `font-medium`；当前项 `aria-current="page"` 时字重升为 `font-semibold` 并加 `background-secondary` 底；桌面导航用「可见文本 + 隐形 semibold 副本」的 grid 叠放占位，选中态切换字重时项宽不变。右侧图标按钮按下时图标 `scale(0.9)` 缩放（`--duration-fast`）。
 - 主题切换（`ThemeToggle`）：按钮图标按 `light → dark → system` 顺序轮换，依次展示太阳 / 月亮 / 桌面图标；悬浮按钮或其下拉菜单（以及键盘聚焦）时显示三项下拉菜单（浅色 / 深色 / 跟随系统，当前项 accent 色 + 勾选），点击按钮或菜单项后只要指针仍在菜单组件上就保持显示；切换主题时给 `html` 临时加 `theme-switching` 关闭全局过渡，颜色即时切换。
 - 页面节奏：页面头部 `mb-12 space-y-3`；列表条目间距 `space-y-6`；归档年份区块间距 `space-y-10` 级别；正文段落上下边距 1.25em。
