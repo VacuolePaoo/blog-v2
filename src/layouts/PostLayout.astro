@@ -3,12 +3,12 @@ import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import BaseLayout from './BaseLayout.astro';
 import Toc from '../components/post/Toc.astro';
-import License from '../components/post/License.astro';
+import PostAbout from '../components/post/PostAbout.astro';
 import PostNav from '../components/post/PostNav.astro';
 import Comments from '../components/post/Comments.astro';
 import DraftBadge from '../components/ui/DraftBadge.astro';
 import { site } from '../config/site';
-import { formatChineseDate, formatDate } from '../utils/date';
+import { formatDate, formatMetaDate } from '../utils/date';
 import { getExcerpt, getPostUrl, getWordCount, isStale, type Post } from '../utils/posts';
 import { resolveCoverImage } from '../utils/images';
 import { getOgImageUrl, serializeJsonLd, toHtmlLang } from '../utils/seo';
@@ -24,7 +24,6 @@ interface Props {
 const { post, headings, prev, next } = Astro.props;
 
 const wordCount = getWordCount(post);
-const minutes = Math.max(1, Math.round(wordCount / 400));
 const cover = resolveCoverImage(post.data.image);
 const category = post.data.category || '未分类';
 const categoryHref = `/categories/${encodeURIComponent(category)}/`;
@@ -99,23 +98,29 @@ const postJsonLd = {
         {post.data.title}
         {post.data.draft && <span class="ml-2 align-baseline"><DraftBadge /></span>}
       </h1>
-      <div class="mt-3 flex flex-wrap items-baseline gap-x-1 gap-y-1 text-sm leading-5 text-text-second sm:mt-4 sm:gap-x-2 sm:text-base sm:leading-6">
-        <time datetime={post.data.published.toISOString()} class="shrink-0">{formatChineseDate(post.data.published)}</time>
+      <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-5 text-text-second sm:mt-4 sm:gap-x-4 sm:text-base sm:leading-6">
+        <span class="inline-flex shrink-0 items-center gap-1">
+          <Icon name="tabler:pencil-minus" size={16} class="shrink-0" aria-hidden="true" />
+          <span class="sr-only">发布于</span>
+          <time datetime={post.data.published.toISOString()} class="tabular-nums">{formatMetaDate(post.data.published)}</time>
+        </span>
         {showUpdated && (
-          <span class="shrink-0">· 更新于 {formatChineseDate(post.data.updated!)}</span>
-        )}
-        <span aria-hidden="true" class="shrink-0">·</span>
-        <a href={categoryHref} class="meta-link shrink-0">#{category}</a>
-        <span aria-hidden="true" class="shrink-0">·</span>
-        <span class="shrink-0">{minutes}分钟</span>
-        <span aria-hidden="true" class="shrink-0">·</span>
-        <span class="shrink-0">{wordCount.toLocaleString('zh-CN')}字</span>
-        {post.data.tags.map((tag) => (
-          <span class="contents">
-            <span aria-hidden="true" class="shrink-0">·</span>
-            <a href={`/tags/${encodeURIComponent(tag)}/`} class="meta-link shrink-0">#{tag}</a>
+          <span class="inline-flex shrink-0 items-center gap-1">
+            <Icon name="tabler:clock-edit" size={16} class="shrink-0" aria-hidden="true" />
+            <span class="sr-only">更新于</span>
+            <time datetime={post.data.updated!.toISOString()} class="tabular-nums">{formatMetaDate(post.data.updated!)}</time>
           </span>
-        ))}
+        )}
+        <a href={categoryHref} class="meta-link inline-flex shrink-0 items-center gap-1">
+          <Icon name="tabler:folder" size={16} class="shrink-0" aria-hidden="true" />
+          <span class="sr-only">分类：</span>
+          <span>{category}</span>
+        </a>
+        <span class="inline-flex shrink-0 items-center gap-1">
+          <Icon name="tabler:pilcrow" size={16} class="shrink-0" aria-hidden="true" />
+          <span class="sr-only">字数：</span>
+          <span>{wordCount.toLocaleString('zh-CN')}字</span>
+        </span>
       </div>
       {cover && (
         <figure id="post-cover" class="mt-6">
@@ -144,7 +149,7 @@ const postJsonLd = {
       <span>最后更新：{formatDate(post.data.updated ?? post.data.published)}</span>
       <a href={mdUrl} data-no-swup class="hover:text-accent">Markdown 原文</a>
     </div>
-    <License extraNote={post.data.extraNote} />
+    <PostAbout tags={post.data.tags} extraNote={post.data.extraNote} />
     <PostNav prev={prev} next={next} />
     <Comments />
   </article>

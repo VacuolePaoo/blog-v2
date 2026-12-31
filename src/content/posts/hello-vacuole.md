@@ -7,6 +7,7 @@ tags:
   - 博客
   - 日常
 warnDays: 365
+extraNote: "ddsa"
 ---
 
 这是一个全新的 Astro 博客工程，用于验证内容模型、Sätteri Markdown 渲染以及页面排版梯度。平时写代码遇到问题时，可以在 12:30 的会议后整理成笔记。

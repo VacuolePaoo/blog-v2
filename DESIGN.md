@@ -10,7 +10,7 @@
   - 加粗与标题统一 550（深色 500），表头 600（深色 560）；
   - 正文段落左对齐，不做两端对齐；
   - 归档 `/archive/` 只保留日期列与标题，不显示摘要；
-  - `#标签` 只在文章页 meta 与标签页出现；
+  - `#标签` 只在文章页「关于本文」卡片与标签页出现；
   - 顶栏右侧整合 GitHub、Discord、RSS、Atom 图标，桌面单行排列，移动端只留搜索、主题、菜单 3 枚按钮。
 - **克制原则**：不提前魔改库能力；代码块用 Expressive Code 原生复制按钮与行号；评论用 Twikoo 原生行为；灯箱用 PhotoSwipe 原生交互；不加全局 Toast、通知栏、装饰动画。
 
@@ -83,7 +83,7 @@
 | `--font-weight-extrabold` | 600 | 560 | 表头 |
 
 - 标题与加粗均为 550（深色 500）；表头 600（深色 560）；深色整体降一档减轻眩光。
-- 等宽数字只用于侧栏状态卡片这类密集对齐数据；归档年龄、字数、篇数等稀疏数据使用默认字体。
+- 等宽数字只用于侧栏状态卡片这类密集对齐数据以及首页、文章页 meta 中的日期；归档年龄、字数、篇数等稀疏数据使用默认字体。
 - 数字与中文单位之间不留空格（如 `共 3篇`、`约需 1分钟`、`345字`）。
 
 ### 3.4 字号刻度与标题梯度（`tokens.css`、`typography.css`）
@@ -159,12 +159,12 @@
 
 ## 6. 组件规范
 
-- **文章列表条目（PostItem）**：整块 `<a>`，圆角4px，active底色secondary；条目内垂直间距移动端4px、`sm`起6px；标题 `type-item-title` 固定16px、22px 行高、500（浅深固定）、accent，平衡换行，hover下划线，长词断行；摘要 `text-sm leading-relaxed text-text-second`，两行截断；meta `text-2xs leading-4 text-text-second`，顺序为日期（同年 `M.D`，跨年 `YYYY.M.D`）·分类·约需N分钟·N字，元素间隔6px、换行2px；条目间距 `list-stack`（24px）。
+- **文章列表条目（PostItem）**：整块 `<a>`，圆角4px，active底色secondary；条目内垂直间距移动端4px、`sm`起6px；标题 `type-item-title` 固定16px、22px 行高、500（浅深固定）、accent，平衡换行，hover下划线，长词断行；摘要 `text-sm leading-relaxed text-text-second`，两行截断；meta `text-xs leading-5 text-text-second`，顺序为发布时间（`tabler:pencil-minus`）、更新时间（`tabler:clock-edit`，仅更新时显示）、分类（`tabler:folder`）、字数（`tabler:pilcrow`），图标 16px，日期同年 `M月D日`、跨年 `YY年M月D日` 且使用等宽数字，项之间用 flex gap 分隔；条目间距 `list-stack`（24px）。
 - **归档条目（ArchiveItem）**：两列网格 `auto minmax(0,1fr)`（sm：`5rem minmax(0,1fr)`），日期 `text-2xs leading-4 sm:text-sm sm:leading-5 text-text-second`，标题 `type-item-title`，hover下划线；外层年份组带 `border-l-2 border-border-secondary pl-4 sm:pl-6`，行上下 `py-2 sm:py-1.5`，无摘要。
-- **文章页头部（PostLayout）**：h1 `type-article-title`；meta `text-sm leading-5 sm:text-base sm:leading-6 text-text-second`，格式 `YYYY 年 M 月 D 日 · 更新于 … · #分类 · N分钟 · N字 · #标签…`，meta 内链接 secondary hover accent；meta 下方为 `.prose`；文末给出最后更新时间与 Markdown 原文链接（`text-2xs leading-4 text-text-tertiary`）；然后 License、PostNav、Comments。
+- **文章页头部（PostLayout）**：h1 `type-article-title`；meta `text-sm leading-5 sm:text-base sm:leading-6 text-text-second`，顺序为发布时间（`tabler:pencil-minus`）、更新时间（`tabler:clock-edit`，仅更新时显示）、分类（`tabler:folder`）、字数（`tabler:pilcrow`），图标 16px，日期同年 `M月D日`、跨年 `YY年M月D日` 且使用等宽数字，项之间用 flex gap 分隔，meta 内链接 secondary hover accent；meta 下方为 `.prose`；文末给出最后更新时间与 Markdown 原文链接（`text-2xs leading-4 text-text-tertiary`）；然后 PostAbout、PostNav、Comments。
 - **目录（Toc）**：桌面 `fixed` 于正文右侧 `left: calc(50% + 384px + 24px)`、宽 240px、`max-height: 72vh` 超出可滚；标题「目录」`text-2xs leading-4` tertiary；条目 14px/500/20px tertiary，hover 主文字+下划线，当前项 `aria-current` 主文字色。移动端收起为 `<details class="toc-disclosure">` 卡片（`background-secondary`、6px 圆角、summary `text-sm leading-5` 显示「本文目录」+ 箭头旋转）。
 - **翻页（PostNav）**：左右两栏无卡片边框，hover 标题变 accent；图标 `tabler:arrow-badge-left/right`。
-- **许可协议（License）**：浅灰卡片 `bg-background-secondary` 圆角 6px，含 CC 图标与协议说明，frontmatter `extraNote` 用分隔线附加。
+- **关于本文（PostAbout）**：浅灰卡片 `bg-background-secondary` 圆角 6px、无内部分隔线，`id="post-about"` 并通过 `aria-labelledby` 关联标题 `h2#post-about-title`（`text-xl` 加标题字重）；依次展示许可协议（`text-base`，链接用 `.link`）、标签行（`tabler:tags` 图标 + `#标签` 链接，`text-sm`，flex gap 分隔，无顿号或逗号）与 `extraNote`（`text-sm`）。
 - **按钮**：`.btn-primary`（accent 底、inverse 字、36px 高、6px 圆角、hover accent-hover）、`.btn-secondary`（透明底、1px border-color、primary 字、hover secondary 底）、`.btn-icon`（仅图标、无默认底色、hover 灰底）。
 - **搜索弹窗（SearchModal）**：原生 `<dialog>` 居中，背景 `--background-color`、1px 边框、8px 圆角、阴影随深浅色；输入框无边框不抢焦，结果条目 hover/键盘选中 `background-secondary` 圆角 6px；搜索索引首次打开时才拉取。
 - **评论（Comments）**：Twikoo 放在文章底部，懒加载；输入区、按钮、链接吃 token（accent 按钮、6px 圆角、secondary 输入底），无额外卡片嵌套。

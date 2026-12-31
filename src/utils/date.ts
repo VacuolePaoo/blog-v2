@@ -1,20 +1,16 @@
-/** 列表日期：同年只显示 M.D，跨年显示 YYYY.M.D。 */
-export function formatListDate(date: Date): string {
+/** 元数据日期：同年 M月D日，跨年 YY年M月D日，不补零。 */
+export function formatMetaDate(date: Date, now = new Date()): string {
   const month = date.getMonth() + 1;
   const day = date.getDate();
-  return date.getFullYear() === new Date().getFullYear()
-    ? `${month}.${day}`
-    : `${date.getFullYear()}.${month}.${day}`;
+  const year = date.getFullYear();
+  return year === now.getFullYear()
+    ? `${month}月${day}日`
+    : `${String(year).slice(-2)}年${month}月${day}日`;
 }
 
 /** 归档行日期：年份由分组标题给出，只显示 M.D。 */
 export function formatRowDate(date: Date): string {
   return `${date.getMonth() + 1}.${date.getDate()}`;
-}
-
-/** 文章页日期：YYYY 年 M 月 D 日。 */
-export function formatChineseDate(date: Date): string {
-  return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日`;
 }
 
 export function formatDate(date: Date | string, separator = '-'): string {
