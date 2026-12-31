@@ -99,8 +99,10 @@ export default defineConfig({
       themeCssSelector: (theme) => (theme.type === 'dark' ? '.dark' : ':root'),
       useThemedScrollbars: false,
       plugins: [pluginLineNumbers(), pluginCollapsibleSections()],
+      frames: {
+        showCopyToClipboardButton: false,
+      },
       defaultProps: {
-        showCopyToClipboardButton: true,
         showLineNumbers: false,
         overridesByLang: {
           'bash,shell,sh': { showLineNumbers: false },
@@ -118,11 +120,7 @@ export default defineConfig({
         frames: {
           shadowColor: 'transparent',
           frameBoxShadowCssValue: 'none',
-          titlebarBackground: 'transparent',
-          titlebarBorderBottomColor: 'transparent',
           editorActiveTabBackground: 'transparent',
-          copyButtonBackground: 'transparent',
-          copyButtonForeground: 'var(--text-tertiary)',
         },
       },
     }),

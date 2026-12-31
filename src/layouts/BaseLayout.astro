@@ -160,6 +160,7 @@ const siteJsonLd = {
       import { initTocSpy } from '../utils/client/toc';
       import { initComments } from '../utils/client/comments';
       import { initCustomScrollbar } from '../utils/client/scrollbar';
+      import { initCodeCopy } from '../utils/client/code-copy';
 
       initThemeController();
       initActiveNav();
@@ -168,6 +169,7 @@ const siteJsonLd = {
       initHeadingAnchors();
       initTocSpy();
       initCustomScrollbar();
+      initCodeCopy();
       initComments({
         envId: commentConfig.envId,
         cssPath: commentConfig.cssPath,

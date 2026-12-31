@@ -11,7 +11,7 @@
 - **暂不实现 GitHub Issues 友链自动收录**：友链仅由人工维护 `src/data/friends.yaml`，不做 Issue 模板、自动校验/同步脚本与相关 GitHub Actions 工作流。本项目会放到一个新的独立 GitHub 仓库中。
 - **保持克制，不提前魔改**：
   - 不做全局通知栏 / Toast 系统；
-  - 不做自定义代码块复制按钮、常驻顶栏或“语言+复制合体容器”等改造，代码块复制使用 Expressive Code 原生按钮及其自带成功反馈；
+  - 代码块复制按钮采用本站轻量自绘实现（悬浮显示、图标状态反馈、无气泡提示），不额外引入全局通知或复杂容器；
   - 评论提交反馈使用 Twikoo 原生行为，不额外弹全局通知；
   - 不做图片景深/深度图/视差等未要求的扩展。
 - **优先使用现代原生能力**：能用 Astro 7 默认 Sätteri 引擎内置能力、框架原生 API、CSS 原生能力或库自带默认功能解决的，不引入额外插件栈或自写补丁。
@@ -25,7 +25,7 @@
 | 样式 | Tailwind CSS 4（`@tailwindcss/vite`）+ `@tailwindcss/typography` | CSS-first 配置（`@theme` / `@theme inline` / `@utility`），深色模式用 `.dark` 类 |
 | 交互组件 | **Svelte 5** | 仅用于需要状态的交互块（如搜索弹窗内容、归档筛选等） |
 | TSX / React | React 19（可选；当前未安装，仅在确有 TSX 需求时用 `pnpm add` 安装，如 OG 渲染器） | 不与 Svelte 混写页面 UI 组件，不为了单个小按钮引入 React 岛屿 |
-| 代码块 | `astro-expressive-code` + 官方行号与折叠插件 | 开启库自带复制按钮，颜色字体接设计 token |
+| 代码块 | `astro-expressive-code` + 官方行号与折叠插件 | 渲染与行号/折叠用 EC 原生能力，复制按钮由本站客户端自绘，颜色字体接设计 token |
 | 图标 | `astro-icon` + `@iconify-json/tabler` + `@iconify-json/fa7-brands` | 构建期内联 SVG，全站只此一套图标机制 |
 | 搜索 | Orama（`@orama/orama`）+ 官方中文分词器（`@orama/tokenizers`） | 构建期静态索引 `/search.json`，首次打开搜索时再拉取 |
 | 评论 | 自托管 Twikoo fork 客户端（`public/twikoo/twikoo.nocss.js`） | `envId: https://twikoo.vacu.top/`，进入视口懒加载，样式轻量 token 化覆盖 |
@@ -105,7 +105,7 @@
 - Tailwind v4 样式分层要求：会被工具类覆盖的通用规则（`:root`、`a`、`.link`、`.btn-*`、`.toc-*`、`.skip-link`）必须写在 `@layer base` 或 `@layer components` 中；针对 Expressive Code / PhotoSwipe / Twikoo 的覆盖保持未分层并用 `!important` 盖过库样式。未分层的基础规则会压过 `@layer utilities`，导致 `hidden`、`text-accent`、`hover:*` 等工具类失效。
 - 正文字体栈不用 `system-ui`，不写字体平滑/`antialiased`；数字与中文单位之间不留空格；等宽数字仅用于密集对齐数据。
 - 顶栏（`Header.astro`）桌面显示导航与社交/RSS/Atom 图标，移动端（`sm` 以下）只留搜索、主题、菜单 3 枚按钮，菜单由 `nav-active.ts` 的 `initMobileMenu()` 驱动，切页后自动收起；交互逻辑随 Swup 用局部 `AbortController` 清理。
-- 构建缓存注意：修改 `astro.config.mjs` 中的 Expressive Code 主题或 Markdown 渲染配置后，需删除 `node_modules/.astro/data-store.json` 再 `pnpm build`，否则 Content Layer 会复用旧 HTML 与旧 EC 资产。
+- 构建缓存注意：修改 `astro.config.mjs` 中的 Expressive Code 主题或 Markdown 渲染配置后，需删除 `.astro/data-store.json`（旧版路径为 `node_modules/.astro/data-store.json`）再 `pnpm build`，否则 Content Layer 会复用旧 HTML 与旧 EC 资产。
 - Swup 切页兼容要求：
   - 固定外壳（导航栏、主题切换按钮）使用 `data-swup-persist` 防止反复重建与状态丢失；
   - 页面级事件监听使用局部 `AbortController`，在页面替换钩子中统一 `abort()` 清理；不得在模块顶层直接累加全局监听器；

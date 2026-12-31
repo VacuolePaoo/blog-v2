@@ -12,7 +12,7 @@ tags:
 
 ## TypeScript 类型
 
-使用语言标记与文件标题，Expressive Code 会渲染自带标题栏与原生复制按钮。
+使用语言标记与文件标题，Expressive Code 会渲染标题栏，博客会在右上角提供悬浮复制按钮。
 
 ```ts title="src/utils/slug.ts"
 export function toSlug(input: string): string {

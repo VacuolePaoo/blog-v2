@@ -12,7 +12,7 @@
   - 归档 `/archive/` 只保留日期列与标题，不显示摘要；
   - `#标签` 只在文章页「关于本文」卡片与标签页出现；
   - 顶栏右侧整合 GitHub、Discord、RSS、Atom 图标，桌面单行排列，移动端只留搜索、主题、菜单 3 枚按钮。
-- **克制原则**：不提前魔改库能力；代码块用 Expressive Code 原生复制按钮与行号；评论用 Twikoo 原生行为；灯箱用 PhotoSwipe 原生交互；不加全局 Toast、通知栏、装饰动画。
+- **克制原则**：不提前魔改库能力；代码块用 Expressive Code 原生渲染、行号与折叠，复制按钮由本站自绘；评论用 Twikoo 原生行为；灯箱用 PhotoSwipe 原生交互；不加全局 Toast、通知栏、装饰动画。
 
 ## 2. 颜色系统（`tokens.css`）
 
@@ -41,7 +41,7 @@
 其他 token：
 
 - **语义提示色**：`--sem-note/tip/important/warning/caution`，浅色中低明度、深色抬高亮度，只用于提示块标题与边框。
-- **圆角**：`--radius-xs/sm/md/lg/xl = 2/4/6/8/12px`。按钮、代码块、表格容器 6px；图标按钮、行内 code 4px；弹窗 8px；代码块复制按钮 2px。
+- **圆角**：`--radius-xs/sm/md/lg/xl = 2/4/6/8/12px`。按钮、代码块、表格容器 6px；图标按钮、行内 code 与代码块复制按钮 4px；弹窗 8px。
 - **动效**：`--duration-fast: 150ms`、`--duration-normal: 300ms`、`--ease-out: cubic-bezier(0.2, 0, 0, 1)`。
 - **选择与图片占位**：`--selection-bg`、`--image-bg` 随深浅色切换，深色 `--image-bg` 与浅色同取 Viki 的 `oklch(0.5 0 0 / 0.1)`。
 - **Tailwind 映射**：`global.css` 用 `@theme inline` 把以上变量映射为 `bg-background-color`、`bg-background-secondary/tertiary`、`text-text-primary/second/tertiary`、`border-border-color/secondary/tertiary`、`text-accent`、`ring-accent` 等语义类，优先使用语义类而非任意值。
@@ -148,10 +148,12 @@
 - 列表：`ul/ol` 随正文为窄屏16px、桌面端17px，行高1.75，上20px、左内距26px；`li` 上下8px；marker为tertiary/secondary色。
 - 表格：外层可横向滚动（`display:block; overflow-x:auto`），表格 14px、边框 `1px var(--border-color)`、6px 圆角、表头 `background-secondary`、th 600、单元格 `0.75em 1em`、`white-space: nowrap`；行分隔用 border-color；移动端保持可横滑不撑破布局。
 - 提示块（`:::note` 等）：1px 语义色浅边框 + 低透明度语义浅底、6px 圆角、左侧无粗竖条；标题为语义色 medium，正文 15px。
-- 代码块（Expressive Code，`astro.config.mjs` + `overrides.css`）：
-  - 主题：`one-light` / `one-dark-pro`；无边框、无阴影，背景 `--code-bg`，圆角 6px，字号 14px、行高 1.714；
-  - 有标题的块保留透明标题栏（小字 tertiary，标题左上），`pre` 顶部 12px；无标题与终端块隐藏 header（不显示圆点与 Terminal 标题），`pre` 顶部 2.2rem 给复制按钮留位；
-  - 复制按钮 22×22、圆角 2px、无底色；桌面默认 opacity 0，hover 代码块或聚焦时显示，hover 按钮加灰底主文字色，按下 scale 0.9；移动端（<640px）常驻显示；
+- 代码块（Expressive Code，`astro.config.mjs` + `overrides.css` + `code-copy.ts`）：
+  - 主题：`one-light` / `one-dark-pro`；无边框、无阴影，背景 `--code-bg`，圆角 6px（所有代码块四角统一裁切），字号 14px、行高 1.714；
+  - 紧凑内边距：`pre` 不设内边距，由 EC 行内 padding 提供左右 16px、上下 12px，标题、代码与行号左对齐；整行高亮与折叠区间背景贯穿代码块左右边缘（由圆角容器裁切）；
+  - 有标题的块在左上角以角标形式展示路径：背景 `--background-tertiary`，贴合代码块上边与左边，左上与右下为 6px 圆角（左上随容器裁切），路径文字 12px `--text-second`、内边距 6px 12px，最大宽度为容器宽减去 44px，单行省略且不遮挡复制按钮；无标题与终端块隐藏 header（不显示圆点与 Terminal 标题），不再为复制按钮预留空行；
+  - 代码块自带复制按钮关闭，由客户端为正文与评论中的 EC 块注入自绘按钮：28×28、圆角 4px、无底色，右上角 `0.5rem` 悬浮；图标为 `tabler:copy`（16px）；桌面默认透明，hover/focus-within/聚焦按钮时显示，hover 灰底主文字色，按下时图标 `scale(0.9)` 缩放（`--duration-fast`）；触屏与窄屏（<640px）常驻；
+  - 点击复制后按钮图标切换为单个对勾（成功）或单个叉（失败），切换采用旧图标淡出、新图标淡入的交叉渐变（`--duration-fast`），不带语义色，保持当前中性文字色，1.8 秒后渐变恢复 `tabler:copy`，不显示气泡文本；使用 `aria-label` 同步「复制代码 / 复制成功 / 复制失败」；
   - 行号、折叠等使用 EC 自带插件能力，不重写。
 - 脚注：`section[data-footnotes]` 顶部细分隔线、字号 14px、secondary 色。
 - 数学公式：仅 `katex: true` 的文章加载 KaTeX CSS；`katex-display` 允许横向滚动。
