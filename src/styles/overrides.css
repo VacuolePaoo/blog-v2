@@ -111,7 +111,24 @@
   }
 
   .friend-card-avatar {
-    transition: scale var(--duration-fast) var(--ease-out);
+    transform: scale(1);
+    transform-origin: center;
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .friend-card:hover .friend-card-avatar,
+  .friend-card:focus-within .friend-card-avatar {
+    transform: scale(1.05);
+  }
+
+  .friend-card-feed {
+    color: var(--text-second);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .friend-card-feed:hover,
+  .friend-card-feed:focus-visible {
+    color: var(--text-primary);
   }
 
   /* 顶栏图标按钮：移动端 36px，桌面 28px */

@@ -1,13 +1,17 @@
 # 人工维护的友链数据；不接入 GitHub Issues 自动收录。
 # 头像可使用外部图床 URL 或站内 /images/ 路径。
-friends:
-  - name: Astro 官方博客
-    url: https://astro.build/blog/
-    avatar: https://astro.build/favicon.svg
-    description: Astro 官方团队的最新动态与技术文章
-    feed: https://astro.build/rss.xml
-  - name: Svelte 官方博客
-    url: https://svelte.dev/blog
-    avatar: https://svelte.dev/favicon.png
-    description: Svelte 与 SvelteKit 的开发动态
-    feed: https://svelte.dev/blog/rss.xml
+categories:
+  - title: 精选
+    links:
+      - name: Astro 官方博客
+        url: https://astro.build/blog/
+        avatar: https://astro.build/favicon.svg
+        description: Astro 官方团队的最新动态与技术文章
+        feed: https://astro.build/rss.xml
+  - title: 技术
+    links:
+      - name: Svelte 官方博客
+        url: https://svelte.dev/blog
+        avatar: https://svelte.dev/favicon.png
+        description: Svelte 与 SvelteKit 的开发动态
+        feed: https://svelte.dev/blog/rss.xml
