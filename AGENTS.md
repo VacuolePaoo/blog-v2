@@ -30,7 +30,7 @@
 | 搜索 | Orama（`@orama/orama`）+ 官方中文分词器（`@orama/tokenizers`） | 构建期静态索引 `/search.json`，首次打开搜索时再拉取 |
 | 评论 | 自托管 Twikoo fork 客户端（`public/twikoo/twikoo.nocss.js`） | `envId: https://twikoo.vacu.top/`，进入视口懒加载，样式轻量 token 化覆盖 |
 | 灯箱 | PhotoSwipe 5（官方 `PhotoSwipeLightbox` API） | 核心库通过 `pswpModule` 动态加载，首次打开灯箱才下载 |
-| 页面切换 | `@swup/astro` | 仅替换 `main` 容器，原生 CSS 平滑滚动处理锚点 |
+| 页面切换 | `@swup/astro` | 仅替换 `main` 容器，页面内滚动由统一滚动工具负责 |
 | 代码规范 | TypeScript strict + Biome + `pnpm`（锁定版本） | 包管理器只允许 pnpm |
 
 ## 3. 环境与常用命令
@@ -104,14 +104,14 @@
 - 视觉基线以 `blog.viki.moe` 实测为准（颜色、排版梯度、组件形态），字体与深浅色遵循纸鹿实践，详见 DESIGN.md；与 Viki 的有意差异仅限字重体系（550/500）、段落左对齐、归档不显示摘要、标签展示位置与顶栏图标取舍，不额外自创风格。
 - Tailwind v4 样式分层要求：会被工具类覆盖的通用规则（`:root`、`a`、`.link`、`.btn-*`、`.toc-*`、`.skip-link`）必须写在 `@layer base` 或 `@layer components` 中；针对 Expressive Code / PhotoSwipe / Twikoo 的覆盖保持未分层并用 `!important` 盖过库样式。未分层的基础规则会压过 `@layer utilities`，导致 `hidden`、`text-accent`、`hover:*` 等工具类失效。
 - 正文字体栈不用 `system-ui`，不写字体平滑/`antialiased`；数字与中文单位之间不留空格；等宽数字仅用于密集对齐数据。
-- 顶栏（`Header.astro`）桌面显示导航与 RSS/Atom、搜索、主题切换图标（不显示社交图标），移动端（`sm` 以下）只留搜索、主题、菜单 3 枚按钮，菜单由 `nav-active.ts` 的 `initMobileMenu()` 驱动，切页后自动收起；交互逻辑随 Swup 用局部 `AbortController` 清理。
+- 顶栏（`Header.astro`）桌面显示导航、搜索与主题切换图标，移动端（`sm` 以下）只留搜索、主题、菜单 3 枚按钮；RSS/Atom 与社交图标均不常驻顶栏，RSS 入口放在页脚作者名称右侧；移动菜单由 `nav-active.ts` 的 `initMobileMenu()` 驱动，切页后自动收起；交互逻辑随 Swup 用局部 `AbortController` 清理。
 - 构建缓存注意：修改 `astro.config.mjs` 中的 Expressive Code 主题或 Markdown 渲染配置后，需删除 `.astro/data-store.json`（旧版路径为 `node_modules/.astro/data-store.json`）再 `pnpm build`，否则 Content Layer 会复用旧 HTML 与旧 EC 资产。
 - Swup 切页兼容要求：
   - 固定外壳（导航栏、主题切换按钮）使用 `data-swup-persist` 防止反复重建与状态丢失；
-  - 页面级事件监听使用局部 `AbortController`，在页面替换钩子中统一 `abort()` 清理；不得在模块顶层直接累加全局监听器；
+  - 页面级事件监听使用 `onPageMount()`（或局部 `AbortController`）在页面替换钩子中统一清理；不得在模块顶层直接累加全局监听器；
   - 灯箱、评论、TOC 高亮等绑定具体 DOM 的实例，必须在换页时正确销毁并在新 DOM 上重新挂载；
   - 不用 `opacity: 0` + CSS `@keyframes ... forwards` 做 Swup 容器入场动画，避免 DOM 重挂后二次闪烁；普通 hover 过渡不受此限。
-- 平滑滚动与锚点定位交给原生 CSS（`scroll-behavior: smooth`、`scroll-padding-top`），并尊重 `prefers-reduced-motion`；不另写全局滚动动画控制器。
+- 页面滚动统一走 `src/utils/client/scroll.ts`：标题锚点、TOC 跳转、脚注/返回引用、阅读位置恢复都通过 `scrollToElement` / `scrollPageTo`，不要在各组件里另写 `window.scrollTo`。目标位置按顶栏实际高度加 24px 留白，时长按距离曲线计算，并尊重 `prefers-reduced-motion` 与用户中断；原生 CSS 平滑滚动只作未接管链接的降级。
 - `<html lang="zh-CN">` 必须设置，确保简体中文字形（locl）正确。
 
 ## 7. Git 提交规范
