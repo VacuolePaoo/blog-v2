@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCategories, getSortedPosts } from '../../utils/posts';
+import { getCategoryUrl } from '../../utils/url';
 
 const posts = await getSortedPosts();
 const categories = getCategories(posts);
@@ -14,7 +15,7 @@ const categories = getCategories(posts);
     {categories.map((item) => (
       <li>
         <a
-          href={`/categories/${encodeURIComponent(item.name)}/`}
+          href={getCategoryUrl(item.name)}
           class="group flex items-center justify-between rounded-md px-2 py-1.5 transition-colors hover:bg-background-secondary"
         >
           <span class="text-base leading-6 font-medium text-text-primary">{item.name}</span>

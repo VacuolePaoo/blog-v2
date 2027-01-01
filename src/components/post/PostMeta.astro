@@ -1,0 +1,60 @@
+---
+import { Icon } from 'astro-icon/components';
+import { formatMetaDate } from '../../utils/date';
+import type { PostMetaData } from '../../utils/posts';
+
+interface Props {
+  meta: PostMetaData;
+  variant?: 'card' | 'article';
+  linkCategory?: boolean;
+}
+
+const { meta, variant = 'card', linkCategory = false } = Astro.props;
+const rowClass =
+  variant === 'article'
+    ? 'mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-5 text-text-second sm:mt-4 sm:gap-x-4 sm:text-base sm:leading-6'
+    : 'flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-5 text-text-second';
+const itemClass = 'inline-flex shrink-0 items-center gap-1';
+const categoryClass = `${itemClass}${linkCategory ? ' meta-link' : ''}`;
+---
+<div class={rowClass}>
+  <span class={itemClass}>
+    <Icon name="tabler:pencil-minus" size={16} class="shrink-0" aria-hidden="true" />
+    <span class="sr-only">发布于</span>
+    <time datetime={meta.published.toISOString()} class="tabular-nums">{formatMetaDate(meta.published)}</time>
+  </span>
+  {meta.showUpdated && (
+    <span class={itemClass}>
+      <Icon name="tabler:clock-edit" size={16} class="shrink-0" aria-hidden="true" />
+      <span class="sr-only">更新于</span>
+      <time datetime={meta.updated.toISOString()} class="tabular-nums">{formatMetaDate(meta.updated)}</time>
+    </span>
+  )}
+  {linkCategory ? (
+    <a href={meta.categoryUrl} class={categoryClass}>
+      <Icon name={meta.categoryIcon} size={16} class="shrink-0" aria-hidden="true" />
+      <span class="sr-only">分类：</span>
+      <span>{meta.category}</span>
+    </a>
+  ) : (
+    <span class={categoryClass}>
+      <Icon name={meta.categoryIcon} size={16} class="shrink-0" aria-hidden="true" />
+      <span class="sr-only">分类：</span>
+      <span>{meta.category}</span>
+    </span>
+  )}
+  <span class={itemClass}>
+    <Icon name="tabler:pilcrow" size={16} class="shrink-0" aria-hidden="true" />
+    <span class="sr-only">字数：</span>
+    <span>{meta.wordCount.toLocaleString('zh-CN')}字</span>
+  </span>
+</div>
+<style>
+  .meta-link {
+    color: var(--text-second);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .meta-link:hover {
+    color: var(--accent);
+  }
+</style>

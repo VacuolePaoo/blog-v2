@@ -39,6 +39,15 @@ export const navigation = [
   { label: 'Discord', href: 'https://dc.vacu.top/', icon: 'fa7-brands:discord' },
 ] as const;
 
+export const defaultCategory = '未分类';
+export const defaultCategoryIcon = 'tabler:folder';
+
+/** 分类图标映射；未配置的分类使用默认 folder 图标。 */
+export const categoryConfig: Record<string, { icon: string }> = {
+  技术: { icon: 'tabler:code' },
+  随笔: { icon: 'tabler:feather' },
+};
+
 export const commentConfig = {
   envId: 'https://twikoo.vacu.top/',
   scriptPath: '/twikoo/twikoo.nocss.js',
@@ -54,4 +63,5 @@ export const licenseConfig = {
 export const tocConfig = {
   minDepth: 2,
   maxDepth: 3,
+  showCount: 5,
 } as const;

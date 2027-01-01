@@ -6,12 +6,13 @@ import Toc from '../components/post/Toc.astro';
 import PostAbout from '../components/post/PostAbout.astro';
 import PostNav from '../components/post/PostNav.astro';
 import Comments from '../components/post/Comments.astro';
+import PostMeta from '../components/post/PostMeta.astro';
 import DraftBadge from '../components/ui/DraftBadge.astro';
 import { site } from '../config/site';
-import { formatDate, formatMetaDate } from '../utils/date';
-import { getExcerpt, getPostUrl, getWordCount, isStale, type Post } from '../utils/posts';
+import { formatDate } from '../utils/date';
+import { getExcerpt, getPostMeta, type Post } from '../utils/posts';
 import { resolveCoverImage } from '../utils/images';
-import { getOgImageUrl, serializeJsonLd, toHtmlLang } from '../utils/seo';
+import { getPostJsonLd, serializeJsonLd } from '../utils/seo';
 import katexCssUrl from 'katex/dist/katex.min.css?url';
 
 interface Props {
@@ -23,68 +24,18 @@ interface Props {
 
 const { post, headings, prev, next } = Astro.props;
 
-const wordCount = getWordCount(post);
+const meta = getPostMeta(post);
 const cover = resolveCoverImage(post.data.image);
-const category = post.data.category || '未分类';
-const categoryHref = `/categories/${encodeURIComponent(category)}/`;
-const showUpdated = post.data.updated && post.data.updated.valueOf() !== post.data.published.valueOf();
-const stale = isStale(post);
-const mdUrl = `/posts/${post.id}.md`;
-
 const description = getExcerpt(post);
-const updated = post.data.updated ?? post.data.published;
-const siteRoot = `${site.info.url.replace(/\/$/, '')}/`;
-const postUrl = new URL(getPostUrl(post), site.info.url).href;
-const categoryUrl = new URL(`/categories/${encodeURIComponent(category)}/`, site.info.url).href;
-const ogImageUrl = getOgImageUrl(getPostUrl(post), site.info.url);
-const postJsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'BlogPosting',
-      '@id': `${postUrl}#article`,
-      headline: post.data.title,
-      description,
-      image: [ogImageUrl],
-      url: postUrl,
-      mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
-      keywords: post.data.tags.length > 0 ? post.data.tags : undefined,
-      articleSection: post.data.category || undefined,
-      author: {
-        '@type': 'Person',
-        '@id': `${siteRoot}#person`,
-        name: site.author.name,
-        url: siteRoot,
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: site.info.title,
-        logo: { '@type': 'ImageObject', url: new URL(site.author.avatar, siteRoot).href },
-      },
-      datePublished: post.data.published.toISOString(),
-      dateModified: updated.toISOString(),
-      inLanguage: toHtmlLang(post.data.lang || site.info.lang),
-      isPartOf: { '@type': 'WebSite', '@id': `${siteRoot}#website`, name: site.info.title, url: siteRoot },
-    },
-    {
-      '@type': 'BreadcrumbList',
-      '@id': `${postUrl}#breadcrumb`,
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: '首页', item: siteRoot },
-        { '@type': 'ListItem', position: 2, name: category, item: categoryUrl },
-        { '@type': 'ListItem', position: 3, name: post.data.title, item: postUrl },
-      ],
-    },
-  ],
-};
+const postJsonLd = getPostJsonLd(post);
 ---
 <BaseLayout
   title={post.data.title}
   description={description}
   isArticle
   lang={post.data.lang || site.info.lang}
-  publishedTime={post.data.published}
-  updatedTime={updated}
+  publishedTime={meta.published}
+  updatedTime={meta.updated}
   category={post.data.category || undefined}
   tags={post.data.tags}
 >
@@ -98,30 +49,7 @@ const postJsonLd = {
         {post.data.title}
         {post.data.draft && <span class="ml-2 align-baseline"><DraftBadge /></span>}
       </h1>
-      <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-5 text-text-second sm:mt-4 sm:gap-x-4 sm:text-base sm:leading-6">
-        <span class="inline-flex shrink-0 items-center gap-1">
-          <Icon name="tabler:pencil-minus" size={16} class="shrink-0" aria-hidden="true" />
-          <span class="sr-only">发布于</span>
-          <time datetime={post.data.published.toISOString()} class="tabular-nums">{formatMetaDate(post.data.published)}</time>
-        </span>
-        {showUpdated && (
-          <span class="inline-flex shrink-0 items-center gap-1">
-            <Icon name="tabler:clock-edit" size={16} class="shrink-0" aria-hidden="true" />
-            <span class="sr-only">更新于</span>
-            <time datetime={post.data.updated!.toISOString()} class="tabular-nums">{formatMetaDate(post.data.updated!)}</time>
-          </span>
-        )}
-        <a href={categoryHref} class="meta-link inline-flex shrink-0 items-center gap-1">
-          <Icon name="tabler:folder" size={16} class="shrink-0" aria-hidden="true" />
-          <span class="sr-only">分类：</span>
-          <span>{category}</span>
-        </a>
-        <span class="inline-flex shrink-0 items-center gap-1">
-          <Icon name="tabler:pilcrow" size={16} class="shrink-0" aria-hidden="true" />
-          <span class="sr-only">字数：</span>
-          <span>{wordCount.toLocaleString('zh-CN')}字</span>
-        </span>
-      </div>
+      <PostMeta meta={meta} variant="article" linkCategory />
       {cover && (
         <figure id="post-cover" class="mt-6">
           {typeof cover === 'string' ? (
@@ -131,7 +59,7 @@ const postJsonLd = {
           )}
         </figure>
       )}
-      {stale && (
+      {meta.stale && (
         <div class="mt-6 flex items-start gap-2 rounded-md border border-border-color bg-background-secondary px-3.5 py-2.5 text-2xs leading-relaxed text-text-second sm:text-xs">
           <Icon name="tabler:clock" size={16} class="mt-0.5 shrink-0" />
           <span>本文发布或更新距今已有一段时间，部分信息可能已过时，阅读时请注意甄别。</span>
@@ -146,20 +74,11 @@ const postJsonLd = {
     </div>
 
     <div class="mt-8 flex items-center justify-between text-2xs leading-4 text-text-tertiary">
-      <span>最后更新：{formatDate(post.data.updated ?? post.data.published)}</span>
-      <a href={mdUrl} data-no-swup class="hover:text-accent">Markdown 原文</a>
+      <span>最后更新：{formatDate(meta.updated)}</span>
+      <a href={meta.markdownUrl} data-no-swup class="hover:text-accent">Markdown 原文</a>
     </div>
     <PostAbout tags={post.data.tags} extraNote={post.data.extraNote} />
     <PostNav prev={prev} next={next} />
     <Comments />
   </article>
 </BaseLayout>
-<style>
-  .meta-link {
-    color: var(--text-second);
-    transition: color var(--duration-fast) var(--ease-out);
-  }
-  .meta-link:hover {
-    color: var(--accent);
-  }
-</style>

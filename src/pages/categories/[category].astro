@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/post/PostList.astro';
-import { getCategories, getSortedPosts, type Post } from '../../utils/posts';
+import { getCategories, getPostCategory, getSortedPosts, type Post } from '../../utils/posts';
 
 export const getStaticPaths = (async () => {
   const posts = await getSortedPosts();
@@ -11,7 +11,7 @@ export const getStaticPaths = (async () => {
     params: { category: item.name },
     props: {
       name: item.name,
-      posts: posts.filter((p) => (p.data.category || '未分类') === item.name),
+      posts: posts.filter((p) => getPostCategory(p) === item.name),
     },
   }));
 }) satisfies GetStaticPaths;

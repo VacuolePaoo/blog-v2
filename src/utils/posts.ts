@@ -1,15 +1,9 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
-import { site } from '../config/site';
+import { categoryConfig, defaultCategory, defaultCategoryIcon, site } from '../config/site';
+import { parseDate } from './date';
+import { getCategoryUrl, getPageUrl, getPostMarkdownUrl, getPostUrl } from './url';
 
 export type Post = CollectionEntry<'posts'>;
-
-export function getPostUrl(post: Post): string {
-  return `/posts/${post.id}/`;
-}
-
-export function getPostMarkdownUrl(post: Post): string {
-  return `/posts/${post.id}.md`;
-}
 
 /** 生产环境过滤草稿，开发环境保留草稿供预览。 */
 export async function getSortedPosts(): Promise<Post[]> {
@@ -51,6 +45,51 @@ export function getWordCount(post: Post): number {
   return cjk + latinWords;
 }
 
+export function getPostCategory(post: Pick<Post, 'data'>): string {
+  return post.data.category || defaultCategory;
+}
+
+export function getCategoryIcon(category?: string): string {
+  return categoryConfig[category ?? '']?.icon ?? defaultCategoryIcon;
+}
+
+export interface PostMetaData {
+  title: string;
+  draft: boolean;
+  published: Date;
+  updated: Date;
+  showUpdated: boolean;
+  category: string;
+  categoryIcon: string;
+  categoryUrl: string;
+  wordCount: number;
+  postUrl: string;
+  markdownUrl: string;
+  stale: boolean;
+}
+
+/** 汇总文章卡片与文章页头部共用的展示数据。 */
+export function getPostMeta(post: Post): PostMetaData {
+  const published = post.data.published;
+  const updated = post.data.updated ?? published;
+  const category = getPostCategory(post);
+  return {
+    title: post.data.title,
+    draft: post.data.draft,
+    published,
+    updated,
+    showUpdated:
+      post.data.updated !== undefined && post.data.updated.valueOf() !== published.valueOf(),
+    category,
+    categoryIcon: getCategoryIcon(category),
+    categoryUrl: getCategoryUrl(category),
+    wordCount: getWordCount(post),
+    postUrl: getPostUrl(post),
+    markdownUrl: getPostMarkdownUrl(post),
+    stale: isStale(post),
+  };
+}
+
 export interface TaxonomyItem {
   name: string;
   count: number;
@@ -59,7 +98,7 @@ export interface TaxonomyItem {
 export function getCategories(posts: Post[]): TaxonomyItem[] {
   const map = new Map<string, number>();
   for (const post of posts) {
-    const key = post.data.category || '未分类';
+    const key = getPostCategory(post);
     map.set(key, (map.get(key) ?? 0) + 1);
   }
   return Array.from(map.entries())
@@ -104,8 +143,34 @@ export function getAdjacentPosts(posts: Post[], currentId: string) {
   };
 }
 
+export type PostPage = {
+  currentPage: number;
+  totalPages: number;
+  posts: Post[];
+  prevUrl?: string;
+  nextUrl?: string;
+};
+
+/** 统一文章分页计算，首页与分页页共用同一套切片和链接逻辑。 */
+export function getPostPage(
+  posts: Post[],
+  requestedPage = 1,
+  pageSize = site.date.pageSize,
+): PostPage {
+  const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
+  const currentPage = Math.min(Math.max(1, Math.trunc(requestedPage) || 1), totalPages);
+  const start = (currentPage - 1) * pageSize;
+  return {
+    currentPage,
+    totalPages,
+    posts: posts.slice(start, start + pageSize),
+    prevUrl: currentPage > 1 ? getPageUrl(currentPage - 1) : undefined,
+    nextUrl: currentPage < totalPages ? getPageUrl(currentPage + 1) : undefined,
+  };
+}
+
 export function getAgeYears(): number {
-  const start = new Date(site.date.since).getTime();
+  const start = parseDate(site.date.since).getTime();
   return Math.max(0, (Date.now() - start) / (365.25 * 86_400_000));
 }
 

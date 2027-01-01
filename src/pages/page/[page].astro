@@ -3,30 +3,21 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/post/PostList.astro';
 import Pagination from '../../components/ui/Pagination.astro';
-import { site } from '../../config/site';
-import { getSortedPosts, type Post } from '../../utils/posts';
+import { getPostPage, getSortedPosts, type PostPage } from '../../utils/posts';
 
 export const getStaticPaths = (async () => {
   const posts = await getSortedPosts();
-  const totalPages = Math.max(1, Math.ceil(posts.length / site.date.pageSize));
+  const { totalPages } = getPostPage(posts, 1);
   return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
     const page = i + 2;
     return {
       params: { page: String(page) },
-      props: {
-        currentPage: page,
-        totalPages,
-        pagePosts: posts.slice((page - 1) * site.date.pageSize, page * site.date.pageSize),
-      },
+      props: getPostPage(posts, page),
     };
   });
 }) satisfies GetStaticPaths;
 
-const { currentPage, totalPages, pagePosts } = Astro.props as {
-  currentPage: number;
-  totalPages: number;
-  pagePosts: Post[];
-};
+const { currentPage, totalPages, posts: pagePosts, prevUrl, nextUrl } = Astro.props as PostPage;
 ---
 <BaseLayout
   title={`第 ${currentPage} 页`}
@@ -40,7 +31,7 @@ const { currentPage, totalPages, pagePosts } = Astro.props as {
   <Pagination
     currentPage={currentPage}
     lastPage={totalPages}
-    prevUrl={currentPage === 2 ? '/' : `/page/${currentPage - 1}/`}
-    nextUrl={currentPage < totalPages ? `/page/${currentPage + 1}/` : undefined}
+    prevUrl={prevUrl}
+    nextUrl={nextUrl}
   />
 </BaseLayout>

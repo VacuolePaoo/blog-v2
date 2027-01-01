@@ -4,12 +4,10 @@ import avatar from '../assets/images/avatar.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/post/PostList.astro';
 import Pagination from '../components/ui/Pagination.astro';
-import { site } from '../config/site';
-import { getSortedPosts } from '../utils/posts';
+import { getPostPage, getSortedPosts } from '../utils/posts';
 
 const posts = await getSortedPosts();
-const totalPages = Math.max(1, Math.ceil(posts.length / site.date.pageSize));
-const currentPosts = posts.slice(0, site.date.pageSize);
+const page = getPostPage(posts, 1);
 ---
 <BaseLayout>
   <div class="home-page-stack">
@@ -37,11 +35,12 @@ const currentPosts = posts.slice(0, site.date.pageSize);
     <div class="border-t border-border-secondary"></div>
     <section class="list-section-stack">
       <h2 class="text-xl leading-7 font-semibold text-text-primary">最近文章</h2>
-      <PostList posts={currentPosts} />
+      <PostList posts={page.posts} />
       <Pagination
-        currentPage={1}
-        lastPage={totalPages}
-        nextUrl={totalPages > 1 ? '/page/2/' : undefined}
+        currentPage={page.currentPage}
+        lastPage={page.totalPages}
+        prevUrl={page.prevUrl}
+        nextUrl={page.nextUrl}
       />
     </section>
   </div>

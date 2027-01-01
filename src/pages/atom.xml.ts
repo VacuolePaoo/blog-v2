@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { site } from '../config/site';
-import { getPostMarkdownUrl, getPostUrl, getSortedPosts } from '../utils/posts';
+import { getExcerpt, getSortedPosts } from '../utils/posts';
+import { getAbsoluteUrl, getPostMarkdownUrl, getPostUrl } from '../utils/url';
 
 export const prerender = true;
 
@@ -13,15 +14,15 @@ function escapeXml(value: string): string {
 }
 
 export const GET: APIRoute = async (context) => {
-  const origin = context.site ?? new URL(site.info.url);
+  const origin = context.site ?? site.info.url;
   const posts = await getSortedPosts();
-  const selfUrl = new URL('/atom.xml', origin).toString();
+  const selfUrl = getAbsoluteUrl('/atom.xml', origin);
   const entries = posts
     .map((post) => {
-      const link = new URL(getPostUrl(post), origin).toString();
+      const link = getAbsoluteUrl(getPostUrl(post), origin);
       const updated = (post.data.updated ?? post.data.published).toISOString();
-      const summary = escapeXml(post.data.description || '');
-      return `<entry><title>${escapeXml(post.data.title)}</title><id>${link}</id><link href="${link}"/><updated>${updated}</updated><summary>${summary}</summary><link rel="alternate" type="text/markdown" href="${new URL(getPostMarkdownUrl(post), origin)}" /></entry>`;
+      const summary = escapeXml(getExcerpt(post));
+      return `<entry><title>${escapeXml(post.data.title)}</title><id>${link}</id><link href="${link}"/><updated>${updated}</updated><summary>${summary}</summary><link rel="alternate" type="text/markdown" href="${getAbsoluteUrl(getPostMarkdownUrl(post), origin)}" /></entry>`;
     })
     .join('');
 

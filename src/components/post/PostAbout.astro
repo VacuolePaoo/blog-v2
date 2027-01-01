@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { licenseConfig } from '../../config/site';
+import { getTagUrl } from '../../utils/url';
 
 interface Props {
   tags?: string[];
@@ -28,7 +29,7 @@ const { tags = [], extraNote = '' } = Astro.props;
         <Icon name="tabler:tags" size={16} class="shrink-0 text-text-tertiary" aria-hidden="true" />
         <span class="sr-only">标签：</span>
         {tags.map((tag) => (
-          <a href={`/tags/${encodeURIComponent(tag)}/`} class="link">#{tag}</a>
+          <a href={getTagUrl(tag)} class="link">#{tag}</a>
         ))}
       </div>
     )}

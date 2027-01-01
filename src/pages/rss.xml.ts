@@ -1,7 +1,8 @@
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { site } from '../config/site';
-import { getExcerpt, getPostUrl, getSortedPosts } from '../utils/posts';
+import { getExcerpt, getSortedPosts } from '../utils/posts';
+import { getPostUrl } from '../utils/url';
 
 export const prerender = true;
 

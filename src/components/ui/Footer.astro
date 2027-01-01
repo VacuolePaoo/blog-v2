@@ -1,7 +1,8 @@
 ---
 import { licenseConfig, site } from '../../config/site';
+import { parseDate } from '../../utils/date';
 
-const startYear = new Date(site.date.since).getFullYear();
+const startYear = parseDate(site.date.since).getFullYear();
 const currentYear = new Date().getFullYear();
 const yearText = startYear === currentYear ? `${currentYear}` : `${startYear}–${currentYear}`;
 ---

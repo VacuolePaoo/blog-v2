@@ -1,4 +1,6 @@
 ---
+import { tocConfig } from '../../config/site';
+
 interface Heading {
   depth: number;
   slug: string;
@@ -8,8 +10,8 @@ interface Props {
   headings: Heading[];
 }
 const { headings } = Astro.props;
-const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
-const showCount = 5;
+const { minDepth, maxDepth, showCount } = tocConfig;
+const items = headings.filter((h) => h.depth >= minDepth && h.depth <= maxDepth);
 ---
 {items.length > 0 && (
   <>
@@ -17,6 +19,7 @@ const showCount = 5;
       class="toc-desktop opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100"
       aria-label="文章目录"
       data-expanded="false"
+      data-show-count={showCount}
     >
       <p class="mb-4 text-2xs leading-4 font-medium text-text-tertiary">目录</p>
       <ul class="text-sm">

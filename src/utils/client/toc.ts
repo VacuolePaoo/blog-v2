@@ -6,13 +6,13 @@ interface TocItem {
   element: HTMLElement;
 }
 
-const SHOW_COUNT = 5;
-
 export function initTocSpy(): void {
   onPageMount(() => {
     const nav = document.querySelector<HTMLElement>('main .toc-desktop');
     if (!nav) return;
 
+    const configuredShowCount = Number.parseInt(nav.dataset.showCount ?? '', 10);
+    const showCount = configuredShowCount > 0 ? configuredShowCount : 5;
     const desktopLinks = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
     const allLinks = Array.from(
       document.querySelectorAll<HTMLAnchorElement>('main [data-toc-link]'),
@@ -34,16 +34,16 @@ export function initTocSpy(): void {
       const count = items.length;
       let start = 0;
       let end = count;
-      if (!expanded && count > SHOW_COUNT) {
+      if (!expanded && count > showCount) {
         const activeIndex = items.findIndex((item) => item.id === activeId);
         if (activeIndex === -1) {
-          end = SHOW_COUNT;
+          end = showCount;
         } else {
           start = Math.max(0, activeIndex - 2);
-          end = start + SHOW_COUNT;
+          end = start + showCount;
           if (end > count) {
             end = count;
-            start = Math.max(0, end - SHOW_COUNT);
+            start = Math.max(0, end - showCount);
           }
         }
       }

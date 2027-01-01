@@ -1,35 +1,55 @@
+export type DateInput = Date | string | number;
+
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function toValidDate(value: Date): Date {
+  if (Number.isNaN(value.getTime())) {
+    throw new RangeError('无法解析日期');
+  }
+  return value;
+}
+
+/** 统一日期解析入口，纯日期字符串按本地日历日期处理，避免跨时区偏移。 */
+export function parseDate(value: DateInput): Date {
+  if (value instanceof Date) {
+    return new Date(toValidDate(value).getTime());
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    const dateOnly = DATE_ONLY.exec(trimmed);
+    if (dateOnly) {
+      const date = new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
+      return toValidDate(date);
+    }
+    return toValidDate(new Date(trimmed));
+  }
+
+  return toValidDate(new Date(value));
+}
+
 /** 元数据日期：同年 M月D日，跨年 YY年M月D日，不补零。 */
-export function formatMetaDate(date: Date, now = new Date()): string {
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  const year = date.getFullYear();
-  return year === now.getFullYear()
+export function formatMetaDate(date: DateInput, now: DateInput = new Date()): string {
+  const target = parseDate(date);
+  const current = parseDate(now);
+  const month = target.getMonth() + 1;
+  const day = target.getDate();
+  const year = target.getFullYear();
+  return year === current.getFullYear()
     ? `${month}月${day}日`
     : `${String(year).slice(-2)}年${month}月${day}日`;
 }
 
 /** 归档行日期：年份由分组标题给出，只显示 M.D。 */
-export function formatRowDate(date: Date): string {
-  return `${date.getMonth() + 1}.${date.getDate()}`;
+export function formatRowDate(date: DateInput): string {
+  const target = parseDate(date);
+  return `${target.getMonth() + 1}.${target.getDate()}`;
 }
 
-export function formatDate(date: Date | string, separator = '-'): string {
-  const d = date instanceof Date ? date : new Date(date);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+export function formatDate(date: DateInput, separator = '-'): string {
+  const target = parseDate(date);
+  const y = target.getFullYear();
+  const m = String(target.getMonth() + 1).padStart(2, '0');
+  const day = String(target.getDate()).padStart(2, '0');
   return `${y}${separator}${m}${separator}${day}`;
-}
-
-/** 列表卡片的友好日期：当天、近三天、本年或跨年分级显示。 */
-export function formatSmartDate(date: Date): string {
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const target = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const diffDays = Math.floor((startOfToday - target) / 86_400_000);
-  if (diffDays === 0) return '今天';
-  if (diffDays === 1) return '昨天';
-  if (diffDays > 1 && diffDays <= 3) return `${diffDays} 天前`;
-  if (date.getFullYear() === now.getFullYear()) return formatDate(date, '.').slice(5);
-  return formatDate(date);
 }

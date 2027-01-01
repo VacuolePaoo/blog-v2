@@ -2,15 +2,14 @@
 import SearchModal from '../components/widget/SearchModal.svelte';
 import Header from '../components/ui/Header.astro';
 import Footer from '../components/ui/Footer.astro';
-import { navigation, site } from '../config/site';
+import { site } from '../config/site';
 import {
-  getOgImageUrl,
+  getPageSeo,
+  getSiteJsonLd,
   OG_IMAGE_HEIGHT,
   OG_IMAGE_TYPE,
   OG_IMAGE_WIDTH,
   serializeJsonLd,
-  toHtmlLang,
-  toOgLocale,
 } from '../utils/seo';
 import '../styles/global.css';
 
@@ -40,37 +39,21 @@ const {
   noindex = false,
 } = Astro.props;
 
-const fullTitle = title ? `${title} - ${site.info.title}` : `${site.info.title} - ${site.info.subtitle}`;
-const ogTitle = title ?? fullTitle;
-const pageDescription = description.trim() || site.info.description;
-const htmlLang = toHtmlLang(lang);
-const ogLocale = toOgLocale(htmlLang);
-const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, site.info.url).href;
-const ogImageUrl = getOgImageUrl(Astro.url.pathname, site.info.url);
-const siteRoot = `${site.info.url.replace(/\/$/, '')}/`;
-const siteJsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': `${siteRoot}#website`,
-      name: site.info.title,
-      alternateName: [site.info.name, site.info.brand],
-      url: siteRoot,
-      description: site.info.description,
-      inLanguage: site.info.lang,
-      publisher: { '@id': `${siteRoot}#person` },
-    },
-    {
-      '@type': 'Person',
-      '@id': `${siteRoot}#person`,
-      name: site.author.name,
-      url: siteRoot,
-      image: new URL(site.author.avatar, siteRoot).href,
-      sameAs: navigation.filter((link) => link.href.startsWith('http')).map((link) => link.href),
-    },
-  ],
-};
+const {
+  fullTitle,
+  ogTitle,
+  description: pageDescription,
+  htmlLang,
+  ogLocale,
+  canonicalUrl,
+  ogImageUrl,
+} = getPageSeo({
+  pathname: canonicalPath ?? Astro.url.pathname,
+  title,
+  description,
+  lang,
+});
+const siteJsonLd = getSiteJsonLd();
 ---
 <!doctype html>
 <html lang={htmlLang}>

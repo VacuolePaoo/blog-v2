@@ -1,54 +1,28 @@
 ---
-import { Icon } from 'astro-icon/components';
-import { formatMetaDate } from '../../utils/date';
-import { getExcerpt, getPostUrl, getWordCount, type Post } from '../../utils/posts';
+import { getExcerpt, getPostMeta, type Post } from '../../utils/posts';
 import DraftBadge from '../ui/DraftBadge.astro';
+import PostMeta from './PostMeta.astro';
 
 interface Props {
   post: Post;
 }
 const { post } = Astro.props;
-const wordCount = getWordCount(post);
-const category = post.data.category || '未分类';
-const showUpdated = post.data.updated && post.data.updated.valueOf() !== post.data.published.valueOf();
+const meta = getPostMeta(post);
 ---
 <article>
   <a
-    href={getPostUrl(post)}
+    href={meta.postUrl}
     class="group block rounded active:bg-background-secondary"
   >
     <div class="list-item-stack">
       <div class="flex min-w-0 flex-1 items-start gap-2">
         <span
           class="type-item-title flex-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline"
-        >{post.data.title}</span>
-        {post.data.draft && <DraftBadge />}
+        >{meta.title}</span>
+        {meta.draft && <DraftBadge />}
       </div>
       <p class="text-sm leading-relaxed text-text-second line-clamp-2">{getExcerpt(post, 140)}</p>
-      <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-5 text-text-second">
-        <span class="inline-flex shrink-0 items-center gap-1">
-          <Icon name="tabler:pencil-minus" size={16} class="shrink-0" aria-hidden="true" />
-          <span class="sr-only">发布于</span>
-          <time datetime={post.data.published.toISOString()} class="tabular-nums">{formatMetaDate(post.data.published)}</time>
-        </span>
-        {showUpdated && (
-          <span class="inline-flex shrink-0 items-center gap-1">
-            <Icon name="tabler:clock-edit" size={16} class="shrink-0" aria-hidden="true" />
-            <span class="sr-only">更新于</span>
-            <time datetime={post.data.updated!.toISOString()} class="tabular-nums">{formatMetaDate(post.data.updated!)}</time>
-          </span>
-        )}
-        <span class="inline-flex shrink-0 items-center gap-1">
-          <Icon name="tabler:folder" size={16} class="shrink-0" aria-hidden="true" />
-          <span class="sr-only">分类：</span>
-          <span>{category}</span>
-        </span>
-        <span class="inline-flex shrink-0 items-center gap-1">
-          <Icon name="tabler:pilcrow" size={16} class="shrink-0" aria-hidden="true" />
-          <span class="sr-only">字数：</span>
-          <span>{wordCount.toLocaleString('zh-CN')}字</span>
-        </span>
-      </div>
+      <PostMeta meta={meta} />
     </div>
   </a>
 </article>
