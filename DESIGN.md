@@ -148,10 +148,10 @@
 - 列表：`ul/ol` 随正文为窄屏16px、桌面端17px，行高1.75，上20px、左内距26px；`li` 上下8px；marker为tertiary/secondary色。
 - 表格：外层可横向滚动（`display:block; overflow-x:auto`），表格 14px、边框 `1px var(--border-color)`、6px 圆角、表头 `background-secondary`、th 600、单元格 `0.75em 1em`、`white-space: nowrap`；行分隔用 border-color；移动端保持可横滑不撑破布局。
 - 提示块（`:::note` 等）：1px 语义色浅边框 + 低透明度语义浅底、6px 圆角、左侧无粗竖条；标题为语义色 medium，正文 15px。
-- 代码块（Expressive Code，`astro.config.mjs` + `overrides.css` + `code-copy.ts` + `code-language.ts`）：
+- 代码块（Expressive Code，`astro.config.mjs` + `overrides.css` + `code-copy.ts` + `code-language-header.ts`）：
   - 主题：`min-light` / `aurora-x`；无边框、无阴影，背景 `--code-bg`，圆角 6px（所有代码块四角统一裁切），字号 14px、行高 1.714；
   - 紧凑内边距：`pre` 不设内边距，由 EC 行内 padding 提供左右 16px、上下 12px，标题、代码与行号左对齐；整行高亮背景贯穿代码块左右边缘（由圆角容器裁切）；
-  - 所有代码块左上角以角标形式展示 header：背景 `--background-tertiary`，贴合代码块上边与左边，左上与右下为 6px 圆角（左上随容器裁切），文字 12px `--text-second`、内边距 6px 12px，最大宽度为容器宽减去 44px，单行省略且不遮挡复制按钮；有路径或自定义 `title`（如「终端」）时显示「语言图标 + 标题文字」，无标题时显示「语言图标 + 语言名称」；图标来自 Iconify Catppuccin 图标库，源码只维护 `src/config/code-languages.ts` 语言别名到 `catppuccin:*` 图标名的映射表，构建时由 `src/plugins/code-language-icons.ts` 按需解析 SVG，不手抄 SVG 数据；
+  - 所有代码块左上角以角标形式展示 header：背景 `--background-tertiary`，贴合代码块上边与左边，左上与右下为 6px 圆角（左上随容器裁切），文字 12px `--text-second`、内边距 6px 12px，最大宽度为容器宽减去 44px，单行省略且不遮挡复制按钮；有路径或自定义 `title`（如「终端」）时显示「语言图标 + 标题文字」，无标题时显示「语言图标 + 语言名称」；图标来自已接入的 Iconify 图标库，源码只维护 `src/config/code-languages.ts` 语言别名到 `图标库前缀:图标名` 的映射表（如 `catppuccin:typescript`、`tabler:terminal`），构建时由 `src/plugins/code-language-icons.ts` 按前缀从 Catppuccin、Tabler、Font Awesome Brands 数据集按需解析 SVG，不手抄 SVG 数据；图标与语言名称由 `src/plugins/code-language-header.ts` 在 Expressive Code 渲染阶段直接写入 header（文章构建时与评论运行时共用同一插件），不依赖客户端后插，避免刷新页面时标题向右位移；
   - 代码块自带复制按钮关闭，由客户端为正文与评论中的 EC 块注入自绘按钮：28×28、圆角 4px、无底色，右上角 `0.5rem` 悬浮；图标为 `tabler:copy`（16px）；桌面默认透明，hover/focus-within/聚焦按钮时显示，hover 灰底主文字色，按下时图标 `scale(0.9)` 缩放（`--duration-fast`）；触屏与窄屏（<640px）常驻；
   - 点击复制后按钮图标切换为单个对勾（成功）或单个叉（失败），切换采用旧图标淡出、新图标淡入的交叉渐变（`--duration-fast`），不带语义色，保持当前中性文字色，1.8 秒后渐变恢复 `tabler:copy`，不显示气泡文本；使用 `aria-label` 同步「复制代码 / 复制成功 / 复制失败」；
   - 仅保留 `{行号}` 整行高亮（自定义 `line-highlight` 插件，关闭 EC `textMarkers`）：高亮行使用 `--accent-soft` 底色和 2px 左侧 `--accent` 竖条，行号切换为 `--text-second`；关闭行内标记、diff、新增删除标签与折叠等可选功能；

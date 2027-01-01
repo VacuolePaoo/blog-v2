@@ -25,7 +25,7 @@
 | 样式 | Tailwind CSS 4（`@tailwindcss/vite`）+ `@tailwindcss/typography` | CSS-first 配置（`@theme` / `@theme inline` / `@utility`），深色模式用 `.dark` 类 |
 | 交互组件 | **Svelte 5** | 仅用于需要状态的交互块（如搜索弹窗内容、归档筛选等） |
 | TSX / React | React 19（可选；当前未安装，仅在确有 TSX 需求时用 `pnpm add` 安装，如 OG 渲染器） | 不与 Svelte 混写页面 UI 组件，不为了单个小按钮引入 React 岛屿 |
-| 代码块 | `astro-expressive-code` + 官方行号插件 + 本站行高亮插件 | 渲染与行号用 EC 原生能力，仅保留 `{行号}` 行高亮；语言标题图标由 `src/config/code-languages.ts` 映射表在构建时从 Catppuccin 图标库按需解析，复制按钮由本站客户端自绘，颜色字体接设计 token |
+| 代码块 | `astro-expressive-code` + 官方行号插件 + 本站行高亮插件 | 渲染与行号用 EC 原生能力，仅保留 `{行号}` 行高亮；语言标题图标由 `src/config/code-languages.ts` 映射表在构建时按前缀从对应 Iconify 图标库（Catppuccin、Tabler、Font Awesome Brands）按需解析，并由 `src/plugins/code-language-header.ts` 在渲染阶段写入 header（文章构建与评论运行时共用，不在客户端后插），复制按钮由本站客户端自绘，颜色字体接设计 token |
 | 图标 | `astro-icon` + `@iconify-json/tabler` + `@iconify-json/fa7-brands` | 构建期内联 SVG，全站只此一套图标机制 |
 | 搜索 | Orama（`@orama/orama`）+ 官方中文分词器（`@orama/tokenizers`） | 构建期静态索引 `/search.json`，首次打开搜索时再拉取 |
 | 评论 | 自托管 Twikoo fork 客户端（`public/twikoo/twikoo.nocss.js`） | `envId: https://twikoo.vacu.top/`，进入视口懒加载，样式轻量 token 化覆盖 |
@@ -105,7 +105,7 @@
 - Tailwind v4 样式分层要求：会被工具类覆盖的通用规则（`:root`、`a`、`.link`、`.btn-*`、`.toc-*`、`.skip-link`）必须写在 `@layer base` 或 `@layer components` 中；针对 Expressive Code / PhotoSwipe / Twikoo 的覆盖保持未分层并用 `!important` 盖过库样式。未分层的基础规则会压过 `@layer utilities`，导致 `hidden`、`text-accent`、`hover:*` 等工具类失效。
 - 正文字体栈不用 `system-ui`，不写字体平滑/`antialiased`；数字与中文单位之间不留空格；等宽数字仅用于密集对齐数据。
 - 顶栏（`Header.astro`）桌面显示导航、搜索与主题切换图标，移动端（`sm` 以下）只留搜索、主题、菜单 3 枚按钮；导航未选中项使用正文字重（`font-normal`），选中态加重为 `font-semibold`；RSS/Atom 与社交图标均不常驻顶栏，RSS 入口放在页脚作者名称右侧；移动菜单由 `nav-active.ts` 的 `initMobileMenu()` 驱动，切页后自动收起；交互逻辑随 Swup 用局部 `AbortController` 清理。
-- 构建缓存注意：修改 `astro.config.mjs` 中的 Expressive Code 主题或 Markdown 渲染配置后，需删除 `.astro/data-store.json`（旧版路径为 `node_modules/.astro/data-store.json`）再 `pnpm build`，否则 Content Layer 会复用旧 HTML 与旧 EC 资产。
+- 构建缓存注意：修改 `astro.config.mjs` 中的 Expressive Code 主题或 Markdown 渲染配置后，需同时删除 `.astro/data-store.json` 与 `node_modules/.astro/data-store.json` 再 `pnpm build`，否则 Content Layer 会复用旧 HTML 与旧 EC 资产（当前 Astro 7 实际内容层缓存仍可能在后者）。
 - Swup 切页兼容要求：
   - 固定外壳（导航栏、主题切换按钮）使用 `data-swup-persist` 防止反复重建与状态丢失；
   - 页面级事件监听使用 `onPageMount()`（或局部 `AbortController`）在页面替换钩子中统一清理；不得在模块顶层直接累加全局监听器；
