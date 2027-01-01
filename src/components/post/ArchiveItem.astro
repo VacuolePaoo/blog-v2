@@ -15,7 +15,7 @@ const { post } = Astro.props;
     class="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 rounded-md py-2 active:bg-background-secondary sm:grid-cols-[5rem_minmax(0,1fr)] sm:py-1.5"
   >
     <div class="flex shrink-0 items-baseline text-2xs leading-4 text-text-second sm:text-sm sm:leading-5">
-      <time datetime={post.data.published.toISOString()}>{formatRowDate(post.data.published)}</time>
+      <time datetime={post.data.published.toISOString()} class="font-mono">{formatRowDate(post.data.published)}</time>
     </div>
     <div class="flex min-w-0 items-baseline gap-2">
       <span

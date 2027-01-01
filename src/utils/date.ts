@@ -40,10 +40,12 @@ export function formatMetaDate(date: DateInput, now: DateInput = new Date()): st
     : `${String(year).slice(-2)}年${month}月${day}日`;
 }
 
-/** 归档行日期：年份由分组标题给出，只显示 M.D。 */
+/** 归档行日期：年份由分组标题给出，显示补零的 MM.DD。 */
 export function formatRowDate(date: DateInput): string {
   const target = parseDate(date);
-  return `${target.getMonth() + 1}.${target.getDate()}`;
+  const month = String(target.getMonth() + 1).padStart(2, '0');
+  const day = String(target.getDate()).padStart(2, '0');
+  return `${month}.${day}`;
 }
 
 export function formatDate(date: DateInput, separator = '-'): string {
