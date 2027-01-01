@@ -24,12 +24,12 @@ importers:
       '@expressive-code/core':
         specifier: ^0.44.4
         version: 0.44.4
-      '@expressive-code/plugin-collapsible-sections':
-        specifier: ^0.44.4
-        version: 0.44.4
       '@expressive-code/plugin-line-numbers':
         specifier: ^0.44.4
         version: 0.44.4
+      '@iconify-json/catppuccin':
+        specifier: ^1.2.17
+        version: 1.2.17
       '@iconify-json/fa7-brands':
         specifier: ^1.2.4
         version: 1.2.4
@@ -109,6 +109,9 @@ importers:
       '@fontsource/noto-sans-sc':
         specifier: ^5.3.2
         version: 5.3.2
+      '@iconify/utils':
+        specifier: ^3.1.8
+        version: 3.1.8
       '@types/hast':
         specifier: ^3.0.5
         version: 3.0.5
@@ -1091,9 +1094,6 @@ packages:
   '@expressive-code/core@0.44.4':
     resolution: {integrity: sha512-dkn3fyIZeHaqQCnpX5ESSR7eI9FMeLFiKDCzFliFy2SPog6sf9NFmiO9wzvEMfgmL8GMWK6P25l6JYLP2wRoLA==}
 
-  '@expressive-code/plugin-collapsible-sections@0.44.4':
-    resolution: {integrity: sha512-j13t8fd+qmV5QjhWvYpO7AlrfHQSoLZBcOwLPAU8lkOGZRQPTSN3bBXjS9FSqecAskl1hjZJgMQ3x119oQLSQA==}
-
   '@expressive-code/plugin-frames@0.44.4':
     resolution: {integrity: sha512-wlfwIl62MlPiE6qj1HuqMfpDF96RyAn2YxaD9qct5d+CjmH8G3j819wPJ23NgWtEqSVIJKdZVeN8OcRHafUiyw==}
 
@@ -1111,6 +1111,9 @@ packages:
 
   '@fontsource/noto-sans-sc@5.3.2':
     resolution: {integrity: sha512-xtDKISO6CeW/gY7TlhAl6DGonszf4cxSqUyqeEOev+JjnKyJBVvnGq9ldXCyypcO3np86qI48Y8EYSwQ++sj2w==}
+
+  '@iconify-json/catppuccin@1.2.17':
+    resolution: {integrity: sha512-l1pFOADEUlw+j7V+yfFzBowdE4deeMuI4amqfKaN+7uTI9B0Ho24C86DitQk5zb62NkEM9poOyfuG7WS2bw6jg==}
 
   '@iconify-json/fa7-brands@1.2.4':
     resolution: {integrity: sha512-60acXyxhQl1lddBH5YGzfQLkzlP9jqNcblFmgel7lJpgsVx/4QmrXAL90ARb8XhHX7dFMGRDmlqER9mq8aaz2g==}
@@ -5813,10 +5816,6 @@ snapshots:
       unist-util-visit: 5.2.0
       unist-util-visit-parents: 6.1.0
 
-  '@expressive-code/plugin-collapsible-sections@0.44.4':
-    dependencies:
-      '@expressive-code/core': 0.44.4
-
   '@expressive-code/plugin-frames@0.44.4':
     dependencies:
       '@expressive-code/core': 0.44.4
@@ -5837,6 +5836,10 @@ snapshots:
   '@fontsource-variable/inter@5.3.2': {}
 
   '@fontsource/noto-sans-sc@5.3.2': {}
+
+  '@iconify-json/catppuccin@1.2.17':
+    dependencies:
+      '@iconify/types': 2.0.0
 
   '@iconify-json/fa7-brands@1.2.4':
     dependencies:

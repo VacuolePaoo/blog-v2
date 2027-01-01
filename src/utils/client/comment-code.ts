@@ -1,5 +1,6 @@
 import type { ExpressiveCodeEngine } from '@expressive-code/core';
 import type { toHtml } from 'hast-util-to-html';
+import { pluginLineHighlight } from '../../plugins/line-highlight';
 
 interface CodeRuntime {
   engine: ExpressiveCodeEngine;
@@ -34,8 +35,8 @@ function loadRuntime(): Promise<CodeRuntime> {
   runtimePromise = Promise.all([
     import('expressive-code'),
     import('hast-util-to-html'),
-    import('@shikijs/themes/one-light'),
-    import('@shikijs/themes/one-dark-pro'),
+    import('@shikijs/themes/min-light'),
+    import('@shikijs/themes/aurora-x'),
   ])
     .then(([ec, html, light, dark]) => {
       const engine = new ec.ExpressiveCode({
@@ -46,6 +47,8 @@ function loadRuntime(): Promise<CodeRuntime> {
         useDarkModeMediaQuery: false,
         themeCssSelector: (theme) => (theme.type === 'dark' ? '.dark' : ':root'),
         useThemedScrollbars: false,
+        textMarkers: false,
+        plugins: [pluginLineHighlight()],
         frames: {
           showCopyToClipboardButton: false,
         },

@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 import { satteri } from '@astrojs/markdown-satteri';
 import svelte from '@astrojs/svelte';
 import tailwindcss from '@tailwindcss/vite';
-import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-sections';
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 import swup from '@swup/astro';
 import { defineConfig } from 'astro/config';
@@ -15,8 +14,10 @@ import { OG_FONT_FAMILIES } from './src/components/takumi/theme.ts';
 import { site } from './src/config/site.ts';
 import { createOgRenderer } from './src/og/renderer.tsx';
 import { admonitionPlugin } from './src/plugins/admonition.ts';
+import { codeLanguageIconsPlugin } from './src/plugins/code-language-icons.ts';
 import { externalLinksPlugin } from './src/plugins/external-links.ts';
 import { katexPlugin } from './src/plugins/katex.ts';
+import { pluginLineHighlight } from './src/plugins/line-highlight.ts';
 
 const readFont = (path) => {
   let cache;
@@ -74,7 +75,7 @@ export default defineConfig({
     formats: ['avif', 'webp'],
   },
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), codeLanguageIconsPlugin()],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -94,11 +95,12 @@ export default defineConfig({
   },
   integrations: [
     astroExpressiveCode({
-      themes: ['one-light', 'one-dark-pro'],
+      themes: ['min-light', 'aurora-x'],
       useDarkModeMediaQuery: false,
       themeCssSelector: (theme) => (theme.type === 'dark' ? '.dark' : ':root'),
       useThemedScrollbars: false,
-      plugins: [pluginLineNumbers(), pluginCollapsibleSections()],
+      textMarkers: false,
+      plugins: [pluginLineHighlight(), pluginLineNumbers()],
       frames: {
         showCopyToClipboardButton: false,
       },

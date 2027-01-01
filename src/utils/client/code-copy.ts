@@ -1,3 +1,6 @@
+import { decorateCodeHeader } from './code-language';
+import { onPageMount } from './page-lifecycle';
+
 const SVG_ATTRS =
   'xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 
@@ -126,7 +129,7 @@ function updateScrollRegion(pre: HTMLElement): void {
   }
 }
 
-function decorateBlock(block: HTMLElement): void {
+function decorateBlock(block: HTMLElement, resizeObservers: ResizeObserver[]): void {
   if (block.dataset.codeCopyReady === 'true') return;
   const frame =
     block.querySelector<HTMLElement>(':scope > .frame') ??
@@ -134,6 +137,7 @@ function decorateBlock(block: HTMLElement): void {
   if (!frame) return;
 
   block.dataset.codeCopyReady = 'true';
+  decorateCodeHeader(block);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'code-copy';
@@ -145,49 +149,59 @@ function decorateBlock(block: HTMLElement): void {
   const pre = frame.querySelector<HTMLElement>(':scope > pre');
   if (pre) {
     updateScrollRegion(pre);
-    new ResizeObserver(() => updateScrollRegion(pre)).observe(pre);
+    const observer = new ResizeObserver(() => updateScrollRegion(pre));
+    observer.observe(pre);
+    resizeObservers.push(observer);
   }
 }
 
-let initialized = false;
-
 /** 为正文与评论里的 Expressive Code 代码块注入自绘复制按钮。 */
 export function initCodeCopy(): void {
-  if (initialized || typeof window === 'undefined') return;
-  initialized = true;
+  onPageMount(() => {
+    const root = document.getElementById('main') ?? document.body;
+    const resizeObservers: ResizeObserver[] = [];
+    const decorate = (block: HTMLElement) => decorateBlock(block, resizeObservers);
 
-  const scan = () => {
-    document
-      .querySelectorAll<HTMLElement>('.expressive-code:not([data-code-copy-ready])')
-      .forEach(decorateBlock);
-  };
+    const scan = () => {
+      root
+        .querySelectorAll<HTMLElement>('.expressive-code:not([data-code-copy-ready])')
+        .forEach(decorate);
+    };
 
-  document.addEventListener('click', (event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const button = target.closest<HTMLButtonElement>('.code-copy');
-    if (!button) return;
-    const block = button.closest<HTMLElement>('.expressive-code');
-    if (!block) return;
-    void copyText(extractCode(block)).then((copied) => {
-      if (button.isConnected) setButtonState(button, copied ? 'copied' : 'failed');
-    });
-  });
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const button = target.closest<HTMLButtonElement>('.code-copy');
+      if (!button) return;
+      const block = button.closest<HTMLElement>('.expressive-code');
+      if (!block) return;
+      void copyText(extractCode(block)).then((copied) => {
+        if (button.isConnected) setButtonState(button, copied ? 'copied' : 'failed');
+      });
+    };
 
-  const observer = new MutationObserver((records) => {
-    for (const record of records) {
-      for (const node of record.addedNodes) {
-        if (!(node instanceof Element)) continue;
-        if (node.matches('.expressive-code:not([data-code-copy-ready])')) {
-          decorateBlock(node as HTMLElement);
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element) || !node.isConnected) continue;
+          if (node.matches('.expressive-code:not([data-code-copy-ready])')) {
+            decorate(node as HTMLElement);
+          }
+          node
+            .querySelectorAll<HTMLElement>('.expressive-code:not([data-code-copy-ready])')
+            .forEach(decorate);
         }
-        node
-          .querySelectorAll<HTMLElement>('.expressive-code:not([data-code-copy-ready])')
-          .forEach(decorateBlock);
       }
-    }
+    });
+
+    document.addEventListener('click', onClick);
+    observer.observe(root, { childList: true, subtree: true });
+    scan();
+
+    return () => {
+      document.removeEventListener('click', onClick);
+      observer.disconnect();
+      for (const resizeObserver of resizeObservers) resizeObserver.disconnect();
+    };
   });
-  observer.observe(document.body, { childList: true, subtree: true });
-  document.addEventListener('astro:page-load', scan);
-  scan();
 }
