@@ -11,7 +11,7 @@
   - 正文段落左对齐，不做两端对齐；
   - 归档 `/archive/` 只保留日期列与标题，不显示摘要；
   - `#标签` 只在文章页「关于本文」卡片与标签页出现；
-  - 顶栏右侧整合 GitHub、Discord、RSS、Atom 图标，桌面单行排列，移动端只留搜索、主题、菜单 3 枚按钮。
+  - 顶栏右侧保留 RSS、Atom 订阅与搜索、主题切换功能，移除 GitHub、Discord 社交图标；桌面单行排列，移动端只留搜索、主题、菜单 3 枚按钮。
 - **克制原则**：不提前魔改库能力；代码块用 Expressive Code 原生渲染与行号，行高亮与语言标题图标由本站轻量插件补充，复制按钮由本站自绘；评论用 Twikoo 原生行为；灯箱用 PhotoSwipe 原生交互；不加全局 Toast、通知栏、装饰动画。
 
 ## 2. 颜色系统（`tokens.css`）
@@ -127,13 +127,13 @@
   - 内层 `flex items-center justify-between py-0.5 sm:py-2`；桌面高约 56px，移动 41px；
   - 左侧品牌：站名 `text-sm sm:text-base font-semibold` + 副标题 `hidden sm:block text-2xs`；
   - 桌面导航 `hidden sm:block`：`px-1.5 py-0.5 rounded font-medium`，hover `bg-background-tertiary`，当前页 `aria-current="page"` 时 `bg-background-secondary` + `font-semibold`；
-  - 右侧图标：社交与 RSS/Atom 只在 `sm` 以上显示，移动端仅显示搜索、主题切换、菜单按钮；图标按钮 `.btn-icon` 移动 36×36、桌面 28×28，圆角 4px，无默认底色，hover/active 才出现灰底；
+  - 右侧图标：RSS/Atom 只在 `sm` 以上显示，移动端仅显示搜索、主题切换、菜单按钮；图标按钮 `.btn-icon` 移动 36×36、桌面 28×28，圆角 4px，无默认底色，hover/active 才出现灰底；
   - 移动菜单 `#mobile-menu`：点击汉堡按钮展开，绝对定位在顶栏下方，背景与边框吃 token，切页、点击链接、点击外部或 Esc 自动收起。
 - 页脚（`Footer.astro`）：四行结构——头像 + 站名、副标题、CC 协议说明、版权；`border-t`，左右与内容列对齐。
 - 导航文本：未选中项统一 `font-medium`；当前项 `aria-current="page"` 时字重升为 `font-semibold` 并加 `background-secondary` 底；桌面导航用「可见文本 + 隐形 semibold 副本」的 grid 叠放占位，选中态切换字重时项宽不变。右侧图标按钮按下时图标 `scale(0.9)` 缩放（`--duration-fast`）。
-- 主题切换（`ThemeToggle`）：按钮图标按 `light → dark → system` 顺序轮换，依次展示太阳 / 月亮 / 桌面图标；悬浮按钮或其下拉菜单（以及键盘聚焦）时显示三项下拉菜单（浅色 / 深色 / 跟随系统，当前项 accent 色 + 勾选），点击按钮或菜单项后只要指针仍在菜单组件上就保持显示；切换主题时给 `html` 临时加 `theme-switching` 关闭全局过渡，颜色即时切换。
-- 页面节奏：页面头部 `mb-12 space-y-3`；列表条目间距 `space-y-6`；归档年份区块间距 `space-y-10` 级别；正文段落上下边距 1.25em。
-- 首页头部（对齐 Viki）：外层 `home-page-stack`（24/32px）；个人信息区 `home-intro-stack`（12/24px），标题使用 `home-title-row` + `type-home-title`，头像 40/48px 固定尺寸、与文字间距 12px，移动端字号 `clamp(20px, 6.2vw, 26px)` 保持单行，`sm` 起 36/40；简介复用 `.prose.prose-single`（窄屏16px、桌面端17px、行高1.75，首尾段无边距）；下方 `border-t border-border-secondary` 分割线；「最近文章」区 `list-section-stack`（16/24px），标题使用 `text-xl leading-7 font-semibold text-text-primary`；列表条目间距 `list-stack`（24px）；分页使用 `pagination-bar`（上边距 48px、内边距 24px）。
+- 主题切换（`ThemeToggle`）：按钮图标按 `light → dark → system` 顺序轮换，依次展示太阳 / 月亮 / 桌面图标；悬浮按钮或其下拉菜单（以及键盘聚焦）时显示三项下拉菜单（浅色 / 深色 / 跟随系统，当前项 accent 色 + 勾选），菜单最小宽度 144px、文字不换行，避免出现勾选图标后挤压换行；点击按钮或菜单项后只要指针仍在菜单组件上就保持显示；切换主题时给 `html` 临时加 `theme-switching` 关闭全局过渡，颜色即时切换。
+- 页面节奏：页面头部 `mb-12 space-y-3`；列表条目间距 `space-y-6`；归档年份区块间距 `space-y-12`；正文段落上下边距 1.25em。
+- 首页头部（对齐 Viki）：外层 `home-page-stack`（24/32px）；个人信息区 `home-intro-stack`（12/24px），标题使用 `home-title-row` + `type-home-title`，头像 40/48px 固定尺寸、与文字间距 12px，移动端字号 `clamp(20px, 6.2vw, 26px)` 保持单行，`sm` 起 36/40；简介复用 `.prose.prose-single`（窄屏16px、桌面端17px、行高1.75，首尾段无边距）；下方 `border-t border-border-secondary` 分割线；「最近文章」区 `list-section-stack`（16/24px），标题使用 `text-xl leading-7 font-semibold text-text-primary`；仅展示最近 3 篇文章，列表条目间距 `list-stack`（24px），列表下方提供「探索更多（总数）」链接跳转 `/archive/`。
 
 ## 5. 正文排版（`.prose`）
 
@@ -163,7 +163,7 @@
 ## 6. 组件规范
 
 - **文章列表条目（PostItem）**：整块 `<a>`，圆角4px，active底色secondary；条目内垂直间距移动端4px、`sm`起6px；标题 `type-item-title` 固定16px、22px 行高、500（浅深固定）、accent，平衡换行，hover下划线，长词断行；摘要 `text-sm leading-relaxed text-text-second`，两行截断；meta `text-xs leading-5 text-text-second`，顺序为发布时间（`tabler:pencil-minus`）、更新时间（`tabler:clock-edit`，仅更新时显示）、分类（`tabler:folder`）、字数（`tabler:pilcrow`），图标 16px，日期同年 `M月D日`、跨年 `YY年M月D日` 且使用等宽数字，项之间用 flex gap 分隔；条目间距 `list-stack`（24px）。
-- **归档条目（ArchiveItem）**：两列网格 `auto minmax(0,1fr)`（sm：`5rem minmax(0,1fr)`），日期 `text-2xs leading-4 sm:text-sm sm:leading-5 text-text-second`，标题 `type-item-title`，hover下划线；外层年份组带 `border-l-2 border-border-secondary pl-4 sm:pl-6`，行上下 `py-2 sm:py-1.5`，无摘要。
+- **归档条目（ArchiveItem）**：两列网格 `auto minmax(0,1fr)`（sm：`5rem minmax(0,1fr)`），日期 `text-2xs leading-4 sm:text-sm sm:leading-5 text-text-second`，按补零的 `MM.DD` 显示并使用 `font-mono` 等宽字体对齐，标题 `type-item-title`，hover下划线；外层年份组带 `border-l-2 border-border-secondary pl-4 sm:pl-6`，行上下 `py-2 sm:py-1.5`，无摘要。归档页头部对齐参考站：`type-display` 标题「文章」+ `text-base text-text-second` 说明（总篇数、累计字数、按年份分组）；年份标题使用 `type-section-title`，依次展示年份、斜线、`N岁，身份` 与篇数，年龄由 `profileConfig.birthYear` 按年份粗略计算，身份由 `profileConfig.identities` 的起止年份区间匹配；右侧目录复用文章页 `Toc`，以年份为锚点。
 - **文章页头部（PostLayout）**：h1 `type-article-title`；meta `text-sm leading-5 sm:text-base sm:leading-6 text-text-second`，顺序为发布时间（`tabler:pencil-minus`）、更新时间（`tabler:clock-edit`，仅更新时显示）、分类（`tabler:folder`）、字数（`tabler:pilcrow`），图标 16px，日期同年 `M月D日`、跨年 `YY年M月D日` 且使用等宽数字，项之间用 flex gap 分隔，meta 内链接 secondary hover accent；meta 下方为 `.prose`；文末给出最后更新时间与 Markdown 原文链接（`text-2xs leading-4 text-text-tertiary`）；然后 PostAbout、PostNav、Comments。
 - **目录（Toc）**：桌面 `fixed` 于正文右侧 `left: calc(50% + 384px + 24px)`、宽 240px、`max-height: 72vh` 超出可滚、默认 `opacity: 0.7` 且 hover / focus-within 变为 1（150ms 过渡）；标题「目录」`text-2xs leading-4` medium tertiary、下边距 16px。条目 14px/500/20px 单行省略，默认 tertiary、hover 仅显示下划线；当前项 `aria-current` 主文字色。条目超过 5 条时仅显示以当前项为中心的 5 条窗口（首尾自动夹紧），其余条目以 `max-height: 0 / margin-bottom: 0 / opacity: 0` 的 200ms 过渡收起；hover 或 focus 进入目录时全部展开，展开态非当前项变为 secondary；点击条目以 160px 顶部偏移平滑滚动并写入 hash（尊重减少动态效果）。当前项按视口 20% 锚点、分区高度与可见比例综合评分，底部自动定位最后一项。移动端收起为 `<details class="toc-disclosure">` 卡片（`background-secondary`、6px 圆角、summary `text-sm leading-5` 显示「本文目录」+ 箭头旋转）。
 - **翻页（PostNav）**：左右两栏无卡片边框，hover 标题变 accent；图标 `tabler:arrow-badge-left/right`。
