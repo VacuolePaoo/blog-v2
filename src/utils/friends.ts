@@ -9,24 +9,12 @@ export interface FriendLink {
   feed?: string;
 }
 
-export interface FriendCategory {
-  title: string;
-  icon: string;
-  links: FriendLink[];
+interface FriendsFile {
+  friends?: FriendLink[];
 }
 
-export interface FriendsData {
-  categories: FriendCategory[];
-}
-
-/** 解析并过滤空分类，供友链页面与 OPML 端点共用。 */
-export function getFriendsData(): FriendsData {
-  const data = parse(rawFriends) as FriendsData;
-  return {
-    categories: data.categories.filter((category) => category.links.length > 0),
-  };
-}
-
+/** 解析平铺的友链数据，供友链页与 OPML 端点共用。 */
 export function getFriendLinks(): FriendLink[] {
-  return getFriendsData().categories.flatMap((category) => category.links);
+  const data = parse(rawFriends) as FriendsFile | null;
+  return (data?.friends ?? []).filter((friend) => Boolean(friend.name && friend.url));
 }

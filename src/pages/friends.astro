@@ -1,40 +1,86 @@
 ---
+import { Icon } from 'astro-icon/components';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getFriendsData } from '../utils/friends';
+import { getFriendLinks } from '../utils/friends';
 
-const { categories } = getFriendsData();
+const friends = getFriendLinks();
 ---
 <BaseLayout title="友链" description="与朋友们互相链接，交换彼此的注意力。">
   <header class="mb-12 space-y-3">
     <h1 class="type-display">友链</h1>
     <p class="text-sm leading-5 text-text-second sm:text-base sm:leading-6">一些认真写字、分享生活的人。欢迎互换友链。</p>
-    <div class="flex flex-wrap gap-3 pt-2">
-      <button type="button" class="btn-primary" id="random-visit">随机串门</button>
-      <a href="/friends.opml" class="btn-secondary" data-no-swup>聚合订阅（OPML）</a>
-    </div>
   </header>
 
-  <div class="space-y-12">
-    {categories.map((category) => (
-      <section>
-        <h2 class="type-section-title mb-5">{category.title}</h2>
-        <ul class="space-y-4" data-friends-list>
-          {category.links.map((friend) => (
-            <li class="flex items-start gap-3.5">
-              <img src={friend.avatar} alt={friend.name} class="mt-0.5 h-10 w-10 shrink-0 rounded-full bg-background-secondary object-cover no-lightbox" loading="lazy" width="40" height="40" />
-              <div class="min-w-0 flex-1">
-                <div class="flex items-baseline gap-2">
-                  <a href={friend.url} target="_blank" rel="noopener noreferrer" class="friend-name text-base leading-6 font-medium text-accent underline-offset-4 hover:underline">{friend.name}</a>
-                  {friend.feed && (
-                    <a href={friend.feed} target="_blank" rel="noopener noreferrer" class="text-2xs leading-4 text-text-tertiary hover:text-accent" title="订阅该站 RSS">RSS</a>
-                  )}
-                </div>
-                <p class="mt-0.5 text-sm leading-relaxed text-text-second">{friend.description}</p>
+  {friends.length > 0 ? (
+    <section aria-label="友链列表">
+      <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border-secondary pt-4">
+        <span class="text-xs font-medium tracking-wide text-text-tertiary">互联网好友</span>
+        <span class="text-xs text-text-second">共 {friends.length} 位</span>
+        <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <button type="button" class="btn-ghost" id="random-visit" title="随机访问一位好友的博客">
+            <Icon name="tabler:dice-5" size={16} aria-hidden="true" />
+            <span>随便逛逛</span>
+          </button>
+          <a href="/friends.opml" class="btn-ghost" data-no-swup title="下载 OPML 订阅列表">
+            <Icon name="tabler:rss" size={16} aria-hidden="true" />
+            <span>聚合订阅</span>
+          </a>
+        </div>
+      </div>
+
+      <ul class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2" data-friends-list>
+        {friends.map((friend) => (
+          <li class="group relative flex items-start gap-3 rounded-lg p-2 transition-colors hover:bg-background-secondary active:bg-background-secondary">
+            <a
+              href={friend.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="absolute inset-0 z-[1] rounded-lg"
+              aria-label={`访问 ${friend.name} 的网站`}
+              title={`${friend.name}：${friend.description}`}
+              data-friend-link
+            ></a>
+            <div
+              aria-hidden="true"
+              class="relative grid size-[52px] shrink-0 place-items-center overflow-hidden rounded-lg border border-border-color bg-background-secondary text-xl font-semibold text-text-second"
+            >
+              <span>{friend.name.trim().slice(0, 1) || '友'}</span>
+              {friend.avatar && (
+                <img
+                  src={friend.avatar}
+                  alt=""
+                  width="52"
+                  height="52"
+                  loading="lazy"
+                  decoding="async"
+                  data-friend-avatar
+                  class="friend-card-avatar absolute inset-0 size-full object-cover group-hover:scale-105 group-focus-within:scale-105"
+                />
+              )}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex min-h-7 items-center gap-1.5">
+                <h2 class="min-w-0 truncate text-base font-medium leading-6 text-text-primary">{friend.name}</h2>
+                {friend.feed && (
+                  <a
+                    href={friend.feed}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="relative z-[2] inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-text-second transition-colors hover:bg-background-tertiary hover:text-text-primary sm:size-7"
+                    aria-label={`订阅 ${friend.name} 的 RSS`}
+                    title="RSS 订阅"
+                  >
+                    <Icon name="tabler:rss" size={16} aria-hidden="true" />
+                  </a>
+                )}
               </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </div>
+              <p class="mt-0.5 line-clamp-2 text-sm leading-relaxed text-text-second [overflow-wrap:anywhere]">{friend.description}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : (
+    <p class="border-t border-border-secondary pt-8 text-center text-sm text-text-second">这里还没有友链。</p>
+  )}
 </BaseLayout>
