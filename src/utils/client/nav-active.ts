@@ -4,8 +4,12 @@ export function syncActiveNav(): void {
   document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]').forEach((link) => {
     const href = link.dataset.navLink || '/';
     let active = false;
-    if (href === '/') {
-      active = pathname === '/' || pathname.startsWith('/page/') || pathname.startsWith('/posts/');
+    if (href === '/archive/') {
+      active =
+        pathname === href ||
+        pathname.startsWith(href) ||
+        pathname.startsWith('/posts/') ||
+        pathname.startsWith('/page/');
     } else {
       active = pathname === href || pathname.startsWith(href);
     }

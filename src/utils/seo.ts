@@ -1,4 +1,4 @@
-import { navigation, site } from '../config/site';
+import { site, socialLinks } from '../config/site';
 import { getExcerpt, getPostCategory, type Post } from './posts';
 import { getAbsoluteUrl, getCategoryUrl, getPostUrl, getSiteRoot } from './url';
 
@@ -95,7 +95,7 @@ export function getSiteJsonLd() {
         name: site.author.name,
         url: siteRoot,
         image: getAbsoluteUrl(site.author.avatar, siteRoot),
-        sameAs: navigation.filter((link) => link.href.startsWith('http')).map((link) => link.href),
+        sameAs: socialLinks.map((link) => link.href),
       },
     ],
   };

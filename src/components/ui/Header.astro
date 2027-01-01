@@ -3,8 +3,7 @@ import { Icon } from 'astro-icon/components';
 import { navigation, site } from '../../config/site';
 import ThemeToggle from './ThemeToggle.astro';
 
-const navLinks = navigation.filter((link) => !link.href.startsWith('http'));
-const socialLinks = navigation.filter((link) => link.href.startsWith('http'));
+const navLinks = navigation;
 
 const desktopNavClass =
   'hidden rounded px-1.5 py-0.5 font-medium text-text-primary transition-colors active:bg-background-secondary sm:block sm:hover:bg-background-tertiary aria-[current=page]:bg-background-secondary aria-[current=page]:font-semibold';
@@ -29,18 +28,6 @@ const mobileNavClass =
             <span class="invisible col-start-1 row-start-1 font-semibold" aria-hidden="true">{link.label}</span>
             <span class="col-start-1 row-start-1">{link.label}</span>
           </span>
-        </a>
-      ))}
-      {socialLinks.map((link) => (
-        <a
-          href={link.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-icon hidden sm:inline-flex"
-          aria-label={link.label}
-          title={link.label}
-        >
-          <Icon name={link.icon} size={18} />
         </a>
       ))}
       <a href="/rss.xml" class="btn-icon hidden sm:inline-flex" aria-label="RSS 订阅" title="RSS 订阅" data-no-swup>

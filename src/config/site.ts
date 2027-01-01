@@ -27,10 +27,13 @@ export const site = {
 } as const;
 
 export const navigation = [
-  { label: '文章', href: '/', icon: 'tabler:file-text' },
-  { label: '归档', href: '/archive/', icon: 'tabler:archive' },
+  { label: '文章', href: '/archive/', icon: 'tabler:archive' },
   { label: '友链', href: '/friends/', icon: 'tabler:users' },
   { label: '关于', href: '/about/', icon: 'tabler:user' },
+] as const;
+
+/** 社交账号，保留用于结构化数据，不在顶栏展示图标。 */
+export const socialLinks = [
   {
     label: 'GitHub',
     href: 'https://github.com/vacuolepaoo',
