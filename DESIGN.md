@@ -9,7 +9,7 @@
   - 字重遵循液泡体系（浅色 400/500/550/600，深色降档 380/470/500/560），Viki 的 700/600 标题在这里落到 550/500；
   - 加粗与标题统一 550（深色 500），表头 600（深色 560）；
   - 正文段落左对齐，不做两端对齐；
-  - 归档 `/archive/` 只保留日期列与标题，不显示摘要；
+  - 归档 `/archive/` 只保留日期列、分类图标与标题，不显示摘要；
   - `#标签` 只在文章页「关于本文」卡片与标签页出现；
   - 顶栏右侧只保留搜索、主题切换与移动端菜单按钮，移除 RSS、Atom 与 GitHub、Discord 图标；桌面单行排列，移动端只留搜索、主题、菜单 3 枚按钮。页脚作者名称右侧提供 RSS 图标入口，默认二级文字色、悬浮过渡到一级文字色，无底纹和按下缩放。
 - **克制原则**：不提前魔改库能力；代码块用 Expressive Code 原生渲染与行号，行高亮与语言标题图标由本站轻量插件补充，复制按钮由本站自绘；评论用 Twikoo 原生行为；灯箱用 PhotoSwipe 原生交互；不加全局 Toast、通知栏、装饰动画。
@@ -76,14 +76,14 @@
 
 | 语义 | 浅色 | 深色 | 典型用途 |
 |---|---|---|---|
-| `--font-weight-normal` | 400 | 380 | 正文、摘要、meta |
-| `--font-weight-medium` | 500 | 470 | 列表标题、按钮、导航、目录、链接 |
-| `--font-weight-semibold` | 550 | 500 | 正文 h2–h4、strong |
+| `--font-weight-normal` | 400 | 380 | 正文、摘要、meta、导航默认 |
+| `--font-weight-medium` | 500 | 470 | 列表标题、按钮、目录、链接 |
+| `--font-weight-semibold` | 550 | 500 | 正文 h2–h4、strong、导航选中态、友链卡片标题 |
 | `--font-weight-bold` | 550 | 500 | 页面 h1、文章标题、年份标题 |
 | `--font-weight-extrabold` | 600 | 560 | 表头 |
 
 - 标题与加粗均为 550（深色 500）；表头 600（深色 560）；深色整体降一档减轻眩光。
-- 等宽数字只用于侧栏状态卡片这类密集对齐数据以及首页、文章页 meta 中的日期；归档年龄、字数、篇数等稀疏数据使用默认字体。
+- 等宽数字只用于侧栏状态卡片这类密集对齐数据、首页与文章页 meta 中的日期；归档页 `MM.DD` 日期列沿用正文无衬线栈（数字走 Inter）并开启 `tabular-nums` 等宽数字对齐；归档年龄、字数、篇数等稀疏数据使用默认字体。
 - 数字与中文单位之间不留空格（如 `共 3篇`、`约需 1分钟`、`345字`）。
 
 ### 3.4 字号刻度与标题梯度（`tokens.css`、`typography.css`）
@@ -126,11 +126,11 @@
   - `sticky top-0 z-40`、`border-b border-border-color`、`bg-background-color/72 backdrop-blur-sm`、`select-none`；
   - 内层 `flex items-center justify-between py-0.5 sm:py-2`；桌面高约 56px，移动 41px；
   - 左侧品牌：站名 `text-sm sm:text-base font-semibold` + 副标题 `hidden sm:block text-2xs`；
-  - 桌面导航 `hidden sm:block`：`px-1.5 py-0.5 rounded font-medium`，hover `bg-background-tertiary`，当前页 `aria-current="page"` 时 `bg-background-secondary` + `font-semibold`；
+  - 桌面导航 `hidden sm:block`：`px-1.5 py-0.5 rounded font-normal`，hover `bg-background-tertiary`，当前页 `aria-current="page"` 时 `bg-background-secondary` + `font-semibold`（默认字重与正文一致，选中态再加重）；
   - 右侧图标：搜索、主题切换与移动端菜单按钮；图标按钮 `.btn-icon` 移动 36×36、桌面 28×28，圆角 4px，无默认底色，hover/active 才出现灰底；
   - 移动菜单 `#mobile-menu`：点击汉堡按钮展开，绝对定位在顶栏下方，背景与边框吃 token，切页、点击链接、点击外部或 Esc 自动收起。
 - 页脚（`Footer.astro`）：四行结构——头像 + 站名 + RSS 图标、副标题、CC 协议说明、版权；`border-t`，左右与内容列对齐。RSS 图标链接 `.footer-rss` 为 24×24 可点击区域、默认 `--text-second`，hover 仅颜色过渡到 `--text-primary`，不加底纹、不缩放。
-- 导航文本：未选中项统一 `font-medium`；当前项 `aria-current="page"` 时字重升为 `font-semibold` 并加 `background-secondary` 底；桌面导航用「可见文本 + 隐形 semibold 副本」的 grid 叠放占位，选中态切换字重时项宽不变。右侧图标按钮按下时图标 `scale(0.9)` 缩放（`--duration-fast`）。
+- 导航文本：未选中项统一 `font-normal`（与正文字重一致）；当前项 `aria-current="page"` 时字重升为 `font-semibold` 并加 `background-secondary` 底；桌面导航用「可见文本 + 隐形 semibold 副本」的 grid 叠放占位，选中态切换字重时项宽不变。右侧图标按钮按下时图标 `scale(0.9)` 缩放（`--duration-fast`）。
 - 主题切换（`ThemeToggle`）：按钮图标按 `light → dark → system` 顺序轮换，依次展示太阳 / 月亮 / 桌面图标；悬浮按钮或其下拉菜单（以及键盘聚焦）时显示三项下拉菜单（浅色 / 深色 / 跟随系统，当前项 accent 色 + 勾选），菜单最小宽度 144px、文字不换行，避免出现勾选图标后挤压换行；点击按钮或菜单项后只要指针仍在菜单组件上就保持显示；切换主题时给 `html` 临时加 `theme-switching` 关闭全局过渡，颜色即时切换。
 - 页面节奏：页面头部 `mb-12 space-y-3`；列表条目间距 `space-y-6`；归档年份区块间距 `space-y-12`；正文段落上下边距 1.25em。
 - 首页头部（对齐 Viki）：外层 `home-page-stack`（24/32px）；个人信息区 `home-intro-stack`（12/24px），标题使用 `home-title-row` + `type-home-title`，头像 40/48px 固定尺寸、与文字间距 12px，移动端字号 `clamp(20px, 6.2vw, 26px)` 保持单行，`sm` 起 36/40；简介复用 `.prose.prose-single`（窄屏16px、桌面端17px、行高1.75，首尾段无边距）；下方 `border-t border-border-secondary` 分割线；「最近文章」区 `list-section-stack`（16/24px），标题使用 `text-xl leading-7 font-semibold text-text-primary`；仅展示最近 3 篇文章，列表条目间距 `list-stack`（24px），列表下方提供「探索更多（总数）」链接跳转 `/archive/`。
@@ -163,7 +163,7 @@
 ## 6. 组件规范
 
 - **文章列表条目（PostItem）**：整块 `<a>`，圆角4px，active底色secondary；条目内垂直间距移动端4px、`sm`起6px；标题 `type-item-title` 固定16px、22px 行高、500（浅深固定）、accent，平衡换行，hover下划线，长词断行；摘要 `text-sm leading-relaxed text-text-second`，两行截断；meta `text-xs leading-5 text-text-second`，顺序为发布时间（`tabler:pencil-minus`）、更新时间（`tabler:clock-edit`，仅更新时显示）、分类（`tabler:folder`）、字数（`tabler:pilcrow`），图标 16px，日期同年 `M月D日`、跨年 `YY年M月D日` 且使用等宽数字，项之间用 flex gap 分隔；条目间距 `list-stack`（24px）。
-- **归档条目（ArchiveItem）**：两列网格 `auto minmax(0,1fr)`（sm：`5rem minmax(0,1fr)`），日期 `text-2xs leading-4 sm:text-sm sm:leading-5 text-text-second`，按补零的 `MM.DD` 显示并使用 `font-mono` 等宽字体对齐，标题 `type-item-title`，hover下划线；外层年份组带 `border-l-2 border-border-secondary pl-4 sm:pl-6`，行上下 `py-2 sm:py-1.5`，无摘要。归档页头部对齐参考站：`type-display` 标题「文章」+ `text-base text-text-second` 说明（总篇数、累计字数、按年份分组）；年份标题使用 `type-section-title`，依次展示年份、斜线、`N岁，身份` 与篇数，年龄由 `profileConfig.birthYear` 按年份粗略计算，身份由 `profileConfig.identities` 的起止年份区间匹配；右侧目录复用文章页 `Toc`，以年份为锚点。
+- **归档条目（ArchiveItem）**：网格三列 `auto auto minmax(0,1fr)`（sm：`5rem auto minmax(0,1fr)`），依次为日期、分类图标、标题；日期使用基准字号 `text-base leading-6`、`font-semibold` 与 `text-text-second`，沿用正文无衬线栈并开启 `tabular-nums` 等宽数字对齐，按补零的 `MM.DD` 显示；分类图标使用 `categoryConfig` 映射（未定义回退 `tabler:folder`），20px、`text-text-second`、垂直居中；标题 `type-item-title`，hover下划线；外层年份组带 `border-l-2 border-border-secondary pl-4 sm:pl-6`，行上下 `py-2 sm:py-1.5`，无摘要。归档页头部对齐参考站：`type-display` 标题「文章」+ `text-base text-text-second` 说明（总篇数、累计字数、按年份分组）；年份标题使用 `type-section-title`，依次展示年份、斜线、`N岁，身份` 与篇数，年龄由 `profileConfig.birthYear` 按年份粗略计算，身份由 `profileConfig.identities` 的起止年份区间匹配；右侧目录复用文章页 `Toc`，以年份为锚点。
 - **文章页头部（PostLayout）**：h1 `type-article-title`；meta `text-sm leading-5 sm:text-base sm:leading-6 text-text-second`，顺序为发布时间（`tabler:pencil-minus`）、更新时间（`tabler:clock-edit`，仅更新时显示）、分类（`tabler:folder`）、字数（`tabler:pilcrow`），图标 16px，日期同年 `M月D日`、跨年 `YY年M月D日` 且使用等宽数字，项之间用 flex gap 分隔，meta 内链接 secondary hover accent；meta 下方为 `.prose`；文末给出最后更新时间与 Markdown 原文链接（`text-2xs leading-4 text-text-tertiary`）；然后 PostAbout、PostNav、Comments。
 - **目录（Toc）**：桌面 `fixed` 于正文右侧 `left: calc(50% + 384px + 24px)`、宽 240px、`max-height: 72vh` 超出可滚、默认 `opacity: 0.7` 且 hover / focus-within 变为 1（150ms 过渡）；标题「目录」`text-2xs leading-4` medium tertiary、下边距 16px。条目 14px/500/20px 单行省略，默认 tertiary、hover 仅显示下划线；当前项 `aria-current` 主文字色。条目超过 5 条时仅显示以当前项为中心的 5 条窗口（首尾自动夹紧），其余条目以 `max-height: 0 / margin-bottom: 0 / opacity: 0` 的 200ms 过渡收起；hover 或 focus 进入目录时全部展开，展开态非当前项变为 secondary；点击条目通过统一滚动工具定位标题（顶栏实际高度 + 24px 留白，按距离曲线计算时长）并写入 hash（尊重减少动态效果）。当前项按视口 20% 锚点、分区高度与可见比例综合评分，底部自动定位最后一项。移动端收起为 `<details class="toc-disclosure">` 卡片（`background-secondary`、6px 圆角、summary `text-sm leading-5` 显示「本文目录」+ 箭头旋转）。
 - **翻页（PostNav）**：左右两栏无卡片边框，hover 标题变 accent；图标 `tabler:arrow-badge-left/right`。
@@ -171,9 +171,9 @@
 - **按钮**：`.btn-primary`（accent 底、inverse 字、36px 高、6px 圆角、hover accent-hover）、`.btn-secondary`（透明底、1px border-color、primary 字、hover secondary 底）、`.btn-ghost`（透明底、无边框、secondary 字、13px、6px 圆角、移动 36px/桌面 32px 高，hover/active 显示 secondary 底色并转 primary 字，按下图标 scale(0.9)）、`.btn-icon`（仅图标、无默认底色、hover 灰底）。
 - **搜索弹窗（SearchModal）**：原生 `<dialog>` 居中，背景 `--background-color`、1px 边框、8px 圆角、阴影随深浅色；输入框无边框不抢焦，结果条目 hover/键盘选中 `background-secondary` 圆角 6px；搜索索引首次打开时才拉取。
 - **评论（Comments）**：Twikoo 放在文章底部，懒加载；输入区、按钮、链接吃 token（accent 按钮、6px 圆角、secondary 输入底），无额外卡片嵌套。评论正文中的代码块由博客侧按需用 Expressive Code 接管渲染（不改 Twikoo 源码，未接管或失败时保留原代码块），样式与正文代码块一致并隔离 Twikoo 的 `code`/`pre` 规则；Twikoo 后台高亮开关建议关闭，仅保留国内 CDN 作为兜底。
-- **友链页**：页头标题 + 描述（`type-display` + secondary 说明）；下方无分类平铺，工具栏左侧「互联网好友」+ 总数，右侧两枚 `.btn-ghost` 按钮「随便逛逛」（`tabler:dice-5`，随机访问一位好友）与「聚合订阅」（`tabler:rss`，下载 `/friends.opml`）。友链为单列（`sm` 起双列）网格卡片：整卡覆盖链接，52px 圆角方形头像（描边、secondary 底、首字占位、失败隐藏图片、hover/focus-within 轻缩放 105%），标题行 `text-base font-medium` 单行省略，订阅源为 24/28px 可点击 RSS 图标（位于整卡链接上层），描述 `text-sm` secondary 两行截断；卡片自身 hover/active 使用 secondary 浅底。数据文件 `src/data/friends.yaml` 平铺 `friends` 列表，无 category 分类与折叠手风琴；`getFriendLinks()` 供友链页和 OPML 共用。
+- **友链页**：页头标题 + 描述（`type-display` + secondary 说明），右侧无分类归属的操作按钮「随便逛逛」（`tabler:dice-5`，随机访问一位好友）与「聚合订阅」（`tabler:rss`，下载 `/friends.opml`）放在页头描述下方，统一使用 `.btn-ghost`。友链按分类分组，每个分类使用 `type-section-title` 标题 + 归档页同款括号计数 `({N})`（`text-base leading-6 font-normal text-text-tertiary sm:text-lg sm:leading-7`），分类之间以 `border-border-secondary` 分割线分隔，空分类不展示。分类内为单列（`sm` 起双列）网格，列间距 8px、行间距 12px；卡片无内边距、无 hover/active 底纹，左侧头像与内容列左边缘对齐；整卡覆盖链接，52px 圆角方形头像（描边、secondary 底、首字占位；头像图片自带 `bg-background-secondary` 遮住占位字，加载失败时隐藏图片回退首字），头像悬浮或卡片内聚焦时用 `transform: scale(1.05)` 与 `--duration-normal` 缓动平滑放大；标题行 `gap-2`、`sm` 起高 28px，标题为 `h3` `text-base font-medium` 单行省略，订阅源为 24/28px 可点击 RSS 图标（位于整卡链接上层），默认 secondary、hover/focus-visible 仅颜色过渡到 primary，不加底纹；描述 `text-sm leading-relaxed` secondary 两行截断、无上边距。数据文件 `src/data/friends.yaml` 使用 `categories[].links` 分组结构，`getFriendCategories()` 供页面使用，`getFriendLinks()` 供 OPML 使用。
 - **分类/标签页**：索引页为带 hover 灰底的行/胶囊列表；详情页头部与首页同风格（`type-display` + 「分类/标签 · 共 N篇 · 全部分类/标签」）；文章列表复用 PostItem。
-- **草稿标识（DraftBadge）**：描边文字小徽标（禁删除线）。
+- **草稿标识（DraftBadge）**：描边文字小徽标（禁删除线），只在草稿文章页标题旁展示；草稿不进入任何文章列表、归档、分类/标签、搜索与订阅，仅开发环境可通过文章 URL 直接预览，生产构建过滤。
 - **404 / 关于**：沿用同一内容列与 `.prose`。
 
 ## 7. 深色模式实现（纸鹿实践）

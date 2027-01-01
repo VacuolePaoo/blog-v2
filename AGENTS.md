@@ -87,7 +87,7 @@
 | `category` | string，默认 `""` | 单个分类，空值归入未分类展示逻辑 |
 | `tags` | string[]，默认 `[]` | 标签列表 |
 | `image` | string，默认 `""` | 可选封面图（相对路径或 URL） |
-| `draft` | boolean，默认 `false` | 草稿：`astro dev` 下可见并显示草稿标识，生产构建中过滤 |
+| `draft` | boolean，默认 `false` | 草稿：不进入任何文章列表、归档、分类/标签、搜索与订阅；仅开发环境可通过文章 URL 直接预览，生产构建中过滤 |
 | `katex` | boolean，默认 `false` | 公式开关：为 `true` 时才渲染 `$...$` 公式并加载 KaTeX CSS |
 | `warnDays` | number? | 可选时效提醒天数覆盖（非负整数） |
 | `extraNote` | string，默认 `""` | 许可协议卡片附加说明（横线分隔显示） |
@@ -104,7 +104,7 @@
 - 视觉基线以 `blog.viki.moe` 实测为准（颜色、排版梯度、组件形态），字体与深浅色遵循纸鹿实践，详见 DESIGN.md；与 Viki 的有意差异仅限字重体系（550/500）、段落左对齐、归档不显示摘要、标签展示位置与顶栏图标取舍，不额外自创风格。
 - Tailwind v4 样式分层要求：会被工具类覆盖的通用规则（`:root`、`a`、`.link`、`.btn-*`、`.toc-*`、`.skip-link`）必须写在 `@layer base` 或 `@layer components` 中；针对 Expressive Code / PhotoSwipe / Twikoo 的覆盖保持未分层并用 `!important` 盖过库样式。未分层的基础规则会压过 `@layer utilities`，导致 `hidden`、`text-accent`、`hover:*` 等工具类失效。
 - 正文字体栈不用 `system-ui`，不写字体平滑/`antialiased`；数字与中文单位之间不留空格；等宽数字仅用于密集对齐数据。
-- 顶栏（`Header.astro`）桌面显示导航、搜索与主题切换图标，移动端（`sm` 以下）只留搜索、主题、菜单 3 枚按钮；RSS/Atom 与社交图标均不常驻顶栏，RSS 入口放在页脚作者名称右侧；移动菜单由 `nav-active.ts` 的 `initMobileMenu()` 驱动，切页后自动收起；交互逻辑随 Swup 用局部 `AbortController` 清理。
+- 顶栏（`Header.astro`）桌面显示导航、搜索与主题切换图标，移动端（`sm` 以下）只留搜索、主题、菜单 3 枚按钮；导航未选中项使用正文字重（`font-normal`），选中态加重为 `font-semibold`；RSS/Atom 与社交图标均不常驻顶栏，RSS 入口放在页脚作者名称右侧；移动菜单由 `nav-active.ts` 的 `initMobileMenu()` 驱动，切页后自动收起；交互逻辑随 Swup 用局部 `AbortController` 清理。
 - 构建缓存注意：修改 `astro.config.mjs` 中的 Expressive Code 主题或 Markdown 渲染配置后，需删除 `.astro/data-store.json`（旧版路径为 `node_modules/.astro/data-store.json`）再 `pnpm build`，否则 Content Layer 会复用旧 HTML 与旧 EC 资产。
 - Swup 切页兼容要求：
   - 固定外壳（导航栏、主题切换按钮）使用 `data-swup-persist` 防止反复重建与状态丢失；
