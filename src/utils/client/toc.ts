@@ -1,4 +1,5 @@
 import { onPageMount } from './page-lifecycle';
+import { scrollToElement } from './scroll';
 
 interface TocItem {
   id: string;
@@ -148,13 +149,7 @@ export function initTocSpy(): void {
       const target = id ? document.getElementById(id) : null;
       if (!target) return;
       event.preventDefault();
-      const top = target.getBoundingClientRect().top + window.scrollY - 160;
-      window.scrollTo({
-        top,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
-      });
+      scrollToElement(target);
       window.history.pushState(window.history.state, '', `#${id}`);
       setActive(id);
     };
@@ -171,7 +166,7 @@ export function initTocSpy(): void {
     nav.addEventListener('mouseleave', onMouseLeave);
     nav.addEventListener('focusin', onFocusIn);
     nav.addEventListener('focusout', onFocusOut);
-    for (const link of desktopLinks) link.addEventListener('click', onClick);
+    for (const link of allLinks) link.addEventListener('click', onClick);
     window.addEventListener('scroll', onScroll, { passive: true });
     updateActive();
 
@@ -182,7 +177,7 @@ export function initTocSpy(): void {
       nav.removeEventListener('mouseleave', onMouseLeave);
       nav.removeEventListener('focusin', onFocusIn);
       nav.removeEventListener('focusout', onFocusOut);
-      for (const link of desktopLinks) link.removeEventListener('click', onClick);
+      for (const link of allLinks) link.removeEventListener('click', onClick);
       window.removeEventListener('scroll', onScroll);
     };
   });
