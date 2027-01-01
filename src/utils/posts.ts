@@ -1,5 +1,11 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
-import { categoryConfig, defaultCategory, defaultCategoryIcon, site } from '../config/site';
+import {
+  categoryConfig,
+  defaultCategory,
+  defaultCategoryIcon,
+  profileConfig,
+  site,
+} from '../config/site';
 import { parseDate } from './date';
 import { getCategoryUrl, getPageUrl, getPostMarkdownUrl, getPostUrl } from './url';
 
@@ -118,9 +124,29 @@ export function getTags(posts: Post[]): TaxonomyItem[] {
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
+export function getTotalWordCount(posts: Post[]): number {
+  return posts.reduce((total, post) => total + getWordCount(post), 0);
+}
+
 export interface ArchiveGroup {
   year: number;
   posts: Post[];
+}
+
+export interface ArchiveYearMeta {
+  age: number;
+  identity?: string;
+}
+
+/** 归档年份标题的年龄与身份信息，身份按配置的年份区间匹配。 */
+export function getArchiveYearMeta(year: number): ArchiveYearMeta {
+  const identity = profileConfig.identities.find(
+    ({ startYear, endYear }) => year >= startYear && year <= endYear,
+  )?.label;
+  return {
+    age: Math.max(0, year - profileConfig.birthYear),
+    identity,
+  };
 }
 
 export function groupPostsByYear(posts: Post[]): ArchiveGroup[] {

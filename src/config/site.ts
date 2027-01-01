@@ -42,6 +42,13 @@ export const socialLinks = [
   { label: 'Discord', href: 'https://dc.vacu.top/', icon: 'fa7-brands:discord' },
 ] as const;
 
+export const profileConfig = {
+  /** 出生年份，用于归档页按年份粗略计算年龄 */
+  birthYear: 2009,
+  /** 年份区间身份，起止年份均包含；未命中区间时不展示身份 */
+  identities: [{ startYear: 2025, endYear: 2027, label: '高中生' }],
+} as const;
+
 export const defaultCategory = '未分类';
 export const defaultCategoryIcon = 'tabler:folder';
 

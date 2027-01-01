@@ -1,27 +1,49 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArchiveItem from '../components/post/ArchiveItem.astro';
-import { getAgeYears, getSortedPosts, groupPostsByYear } from '../utils/posts';
+import Toc from '../components/post/Toc.astro';
+import { getArchiveYearMeta, getSortedPosts, getTotalWordCount, groupPostsByYear } from '../utils/posts';
 
 const posts = await getSortedPosts();
-const groups = groupPostsByYear(posts);
-const ageYears = getAgeYears().toFixed(1);
+const totalWords = getTotalWordCount(posts).toLocaleString('zh-CN');
+const description = `记录技术思考和生活感悟，共 ${posts.length}篇，累计 ${totalWords}字，按年份分组展示。`;
+const groups = groupPostsByYear(posts).map((group) => ({
+  ...group,
+  ...getArchiveYearMeta(group.year),
+}));
+const tocHeadings = groups.map((group) => ({
+  depth: 2,
+  slug: String(group.year),
+  text: String(group.year),
+}));
 ---
-<BaseLayout title="归档" description="按时间浏览液泡发布的全部文章，共收录 VacuolePao 的生活日常、技术笔记与所思所想。">
-  <header class="mb-12 space-y-3">
-    <h1 class="type-display">文章</h1>
-    <p class="text-sm leading-5 text-text-second sm:text-base sm:leading-6">写作 {ageYears}年 · 共 {posts.length}篇</p>
-  </header>
+<BaseLayout title="文章" description={description}>
   <div class="space-y-12">
-    {groups.map((group) => (
-      <section>
-        <h2 class="type-section-title mb-6">
-          {group.year}<span class="ml-1.5 align-baseline text-base leading-6 font-medium text-text-tertiary">({group.posts.length})</span>
-        </h2>
-        <div class="border-border-secondary space-y-2 border-l-2 pl-4 sm:pl-6">
-          {group.posts.map((post) => <ArchiveItem post={post} />)}
-        </div>
-      </section>
-    ))}
+    <header class="space-y-3">
+      <h1 class="type-display">文章</h1>
+      <p class="text-base text-text-second">{description}</p>
+    </header>
+    <div>
+      <Toc headings={tocHeadings} />
+      <div class="space-y-12">
+        {groups.map((group) => (
+          <section id={String(group.year)} class="space-y-4 sm:space-y-6">
+            <h2 class="type-section-title">
+              <span>{group.year}</span>
+              <span class="mx-1 text-text-second/60">/</span>
+              <span class="text-text-tertiary">
+                {group.age}岁{group.identity ? `，${group.identity}` : ''}
+              </span>
+              <span class="mx-1 text-base leading-6 font-normal text-text-tertiary sm:text-lg sm:leading-7">
+                ({group.posts.length})
+              </span>
+            </h2>
+            <div class="border-border-secondary space-y-2 border-l-2 pl-4 sm:pl-6">
+              {group.posts.map((post) => <ArchiveItem post={post} />)}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
   </div>
 </BaseLayout>

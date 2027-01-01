@@ -85,7 +85,7 @@ export function initTocSpy(): void {
         return { top: rect.top, docTop: rect.top + scrollY };
       });
 
-      if (scrollY + viewportHeight >= document.documentElement.scrollHeight - 100) {
+      if (scrollY > 0 && scrollY + viewportHeight >= document.documentElement.scrollHeight - 100) {
         setActive(items[items.length - 1].id);
         return;
       }
@@ -156,6 +156,7 @@ export function initTocSpy(): void {
           : 'smooth',
       });
       window.history.pushState(window.history.state, '', `#${id}`);
+      setActive(id);
     };
 
     const observer = new IntersectionObserver(
