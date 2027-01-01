@@ -1,8 +1,6 @@
 import type { APIRoute } from 'astro';
-import { parse } from 'yaml';
 import { site } from '../config/site';
-import rawFriends from '../data/friends.yaml?raw';
-import type { FriendsData } from '../utils/friends';
+import { getFriendLinks } from '../utils/friends';
 
 export const prerender = true;
 
@@ -11,13 +9,11 @@ function escapeAttr(value: string): string {
 }
 
 export const GET: APIRoute = async () => {
-  const data = parse(rawFriends) as FriendsData;
-  const outlines = data.categories
-    .flatMap((c) => c.links)
-    .filter((l) => l.feed)
+  const outlines = getFriendLinks()
+    .filter((link) => link.feed)
     .map(
-      (l) =>
-        `    <outline type="rss" text="${escapeAttr(l.name)}" title="${escapeAttr(l.name)}" xmlUrl="${escapeAttr(l.feed ?? '')}" htmlUrl="${escapeAttr(l.url)}"/>`,
+      (link) =>
+        `    <outline type="rss" text="${escapeAttr(link.name)}" title="${escapeAttr(link.name)}" xmlUrl="${escapeAttr(link.feed ?? '')}" htmlUrl="${escapeAttr(link.url)}"/>`,
     )
     .join('\n');
 

@@ -142,6 +142,7 @@ const siteJsonLd = getSiteJsonLd();
       import { initHeadingAnchors } from '../utils/client/headings';
       import { initTocSpy } from '../utils/client/toc';
       import { initComments } from '../utils/client/comments';
+      import { initFriends } from '../utils/client/friends';
       import { initCustomScrollbar } from '../utils/client/scrollbar';
       import { initCodeCopy } from '../utils/client/code-copy';
 
@@ -153,6 +154,7 @@ const siteJsonLd = getSiteJsonLd();
       initTocSpy();
       initCustomScrollbar();
       initCodeCopy();
+      initFriends();
       initComments({
         envId: commentConfig.envId,
         cssPath: commentConfig.cssPath,

@@ -1,11 +1,8 @@
 ---
-import { parse } from 'yaml';
-import rawFriends from '../data/friends.yaml?raw';
-import type { FriendsData } from '../utils/friends';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getFriendsData } from '../utils/friends';
 
-const data = parse(rawFriends) as FriendsData;
-const categories = data.categories.filter((c) => c.links.length > 0);
+const { categories } = getFriendsData();
 ---
 <BaseLayout title="友链" description="与朋友们互相链接，交换彼此的注意力。">
   <header class="mb-12 space-y-3">
@@ -41,30 +38,3 @@ const categories = data.categories.filter((c) => c.links.length > 0);
     ))}
   </div>
 </BaseLayout>
-<script>
-  function initFriendsInteractions() {
-    document.querySelectorAll<HTMLElement>('[data-friends-list]').forEach((list) => {
-      if (list.dataset.shuffled === 'true') return;
-      list.dataset.shuffled = 'true';
-      const items = Array.from(list.children) as HTMLElement[];
-      for (let i = items.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [items[i], items[j]] = [items[j], items[i]];
-      }
-      for (const item of items) list.appendChild(item);
-    });
-
-    const btn = document.getElementById('random-visit');
-    if (btn && btn.dataset.bound !== 'true') {
-      btn.dataset.bound = 'true';
-      btn.addEventListener('click', () => {
-        const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.friend-name'));
-        if (links.length === 0) return;
-        const pick = links[Math.floor(Math.random() * links.length)];
-        window.open(pick.href, '_blank', 'noopener,noreferrer');
-      });
-    }
-  }
-  initFriendsInteractions();
-  document.addEventListener('astro:page-load', initFriendsInteractions);
-</script>
