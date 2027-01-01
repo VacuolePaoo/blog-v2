@@ -1,4 +1,3 @@
-import { decorateCodeHeader } from './code-language';
 import { onPageMount } from './page-lifecycle';
 
 const SVG_ATTRS =
@@ -137,7 +136,6 @@ function decorateBlock(block: HTMLElement, resizeObservers: ResizeObserver[]): v
   if (!frame) return;
 
   block.dataset.codeCopyReady = 'true';
-  decorateCodeHeader(block);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'code-copy';

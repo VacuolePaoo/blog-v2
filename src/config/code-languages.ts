@@ -1,8 +1,8 @@
-// 代码语言及别名到 Catppuccin 图标的映射。
-// 新增语言时只需补充一行，图标 SVG 在构建时从 @iconify-json/catppuccin 解析。
+// 代码语言及别名到 Iconify 图标的映射。
+// 新增语言时只需补充一行，图标名使用“图标库前缀:图标名”，构建时由插件按前缀解析 SVG。
 export interface CodeLanguageMeta {
   label: string;
-  icon: `catppuccin:${string}`;
+  icon: `${string}:${string}`;
 }
 
 export const CODE_LANGUAGES: Record<string, CodeLanguageMeta> = {
@@ -18,12 +18,13 @@ export const CODE_LANGUAGES: Record<string, CodeLanguageMeta> = {
   jsonc: { label: 'JSONC', icon: 'catppuccin:json' },
   json5: { label: 'JSON5', icon: 'catppuccin:json' },
   jsonl: { label: 'JSON Lines', icon: 'catppuccin:json' },
-  bash: { label: 'Bash', icon: 'catppuccin:bash' },
-  sh: { label: 'Shell', icon: 'catppuccin:bash' },
-  shell: { label: 'Shell', icon: 'catppuccin:bash' },
-  zsh: { label: 'Zsh', icon: 'catppuccin:bash' },
-  fish: { label: 'Fish', icon: 'catppuccin:bash' },
-  shellscript: { label: 'Shell', icon: 'catppuccin:bash' },
+  bash: { label: 'Bash', icon: 'tabler:terminal' },
+  sh: { label: 'Shell', icon: 'tabler:terminal' },
+  shell: { label: 'Shell', icon: 'tabler:terminal' },
+  zsh: { label: 'Zsh', icon: 'tabler:terminal' },
+  fish: { label: 'Fish', icon: 'tabler:terminal' },
+  shellscript: { label: 'Shell', icon: 'tabler:terminal' },
+  terminal: { label: 'Terminal', icon: 'tabler:terminal' },
   html: { label: 'HTML', icon: 'catppuccin:html' },
   htm: { label: 'HTML', icon: 'catppuccin:html' },
   css: { label: 'CSS', icon: 'catppuccin:css' },

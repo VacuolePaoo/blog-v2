@@ -14,7 +14,8 @@ import { OG_FONT_FAMILIES } from './src/components/takumi/theme.ts';
 import { site } from './src/config/site.ts';
 import { createOgRenderer } from './src/og/renderer.tsx';
 import { admonitionPlugin } from './src/plugins/admonition.ts';
-import { codeLanguageIconsPlugin } from './src/plugins/code-language-icons.ts';
+import { pluginCodeLanguageHeader } from './src/plugins/code-language-header.ts';
+import { codeLanguageIconsPlugin, getCodeLanguageIcons } from './src/plugins/code-language-icons.ts';
 import { externalLinksPlugin } from './src/plugins/external-links.ts';
 import { katexPlugin } from './src/plugins/katex.ts';
 import { pluginLineHighlight } from './src/plugins/line-highlight.ts';
@@ -100,7 +101,11 @@ export default defineConfig({
       themeCssSelector: (theme) => (theme.type === 'dark' ? '.dark' : ':root'),
       useThemedScrollbars: false,
       textMarkers: false,
-      plugins: [pluginLineHighlight(), pluginLineNumbers()],
+      plugins: [
+        pluginLineHighlight(),
+        pluginLineNumbers(),
+        pluginCodeLanguageHeader(getCodeLanguageIcons()),
+      ],
       frames: {
         showCopyToClipboardButton: false,
       },

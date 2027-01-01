@@ -1,5 +1,7 @@
+import { CODE_LANGUAGE_ICONS } from 'virtual:code-language-icons';
 import type { ExpressiveCodeEngine } from '@expressive-code/core';
 import type { toHtml } from 'hast-util-to-html';
+import { pluginCodeLanguageHeader } from '../../plugins/code-language-header';
 import { pluginLineHighlight } from '../../plugins/line-highlight';
 
 interface CodeRuntime {
@@ -48,7 +50,7 @@ function loadRuntime(): Promise<CodeRuntime> {
         themeCssSelector: (theme) => (theme.type === 'dark' ? '.dark' : ':root'),
         useThemedScrollbars: false,
         textMarkers: false,
-        plugins: [pluginLineHighlight()],
+        plugins: [pluginLineHighlight(), pluginCodeLanguageHeader(CODE_LANGUAGE_ICONS)],
         frames: {
           showCopyToClipboardButton: false,
         },
