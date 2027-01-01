@@ -3,11 +3,10 @@ import { Image } from 'astro:assets';
 import avatar from '../assets/images/avatar.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/post/PostList.astro';
-import Pagination from '../components/ui/Pagination.astro';
-import { getPostPage, getSortedPosts } from '../utils/posts';
+import { getSortedPosts } from '../utils/posts';
 
 const posts = await getSortedPosts();
-const page = getPostPage(posts, 1);
+const latestPosts = posts.slice(0, 3);
 ---
 <BaseLayout>
   <div class="home-page-stack">
@@ -35,13 +34,8 @@ const page = getPostPage(posts, 1);
     <div class="border-t border-border-secondary"></div>
     <section class="list-section-stack">
       <h2 class="text-xl leading-7 font-semibold text-text-primary">最近文章</h2>
-      <PostList posts={page.posts} />
-      <Pagination
-        currentPage={page.currentPage}
-        lastPage={page.totalPages}
-        prevUrl={page.prevUrl}
-        nextUrl={page.nextUrl}
-      />
+      <PostList posts={latestPosts} />
+      <a href="/archive/" class="link self-start">探索更多（{posts.length}）</a>
     </section>
   </div>
 </BaseLayout>
