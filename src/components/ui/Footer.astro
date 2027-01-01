@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components';
 import { licenseConfig, site } from '../../config/site';
 import { parseDate } from '../../utils/date';
 
@@ -11,6 +12,15 @@ const yearText = startYear === currentYear ? `${currentYear}` : `${startYear}–
     <div class="flex items-center gap-2">
       <img src={site.author.avatar} alt="" width="20" height="20" class="h-5 w-5 rounded-full no-lightbox" loading="lazy" />
       <span class="text-base font-semibold text-text-primary">{site.info.name}</span>
+      <a
+        href="/rss.xml"
+        class="footer-rss no-lightbox"
+        aria-label="RSS 订阅"
+        title="RSS 订阅"
+        data-no-swup
+      >
+        <Icon name="tabler:rss" size={16} aria-hidden="true" />
+      </a>
     </div>
     <span class="text-text-second">{site.info.subtitle}</span>
     <span class="text-xs text-text-second">
