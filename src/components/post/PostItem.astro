@@ -1,6 +1,5 @@
 ---
 import { getExcerpt, getPostMeta, type Post } from '../../utils/posts';
-import DraftBadge from '../ui/DraftBadge.astro';
 import PostMeta from './PostMeta.astro';
 
 interface Props {
@@ -15,12 +14,9 @@ const meta = getPostMeta(post);
     class="group block rounded active:bg-background-secondary"
   >
     <div class="list-item-stack">
-      <div class="flex min-w-0 flex-1 items-start gap-2">
-        <span
-          class="type-item-title flex-1 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline"
-        >{meta.title}</span>
-        {meta.draft && <DraftBadge />}
-      </div>
+      <span
+        class="type-item-title underline-offset-4 [overflow-wrap:anywhere] group-hover:underline"
+      >{meta.title}</span>
       <p class="text-sm leading-relaxed text-text-second line-clamp-2">{getExcerpt(post, 140)}</p>
       <PostMeta meta={meta} />
     </div>

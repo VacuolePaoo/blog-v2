@@ -11,9 +11,18 @@ import { getCategoryUrl, getPageUrl, getPostMarkdownUrl, getPostUrl } from './ur
 
 export type Post = CollectionEntry<'posts'>;
 
-/** 生产环境过滤草稿，开发环境保留草稿供预览。 */
+/** 列表、归档、订阅与搜索统一过滤草稿。 */
 export async function getSortedPosts(): Promise<Post[]> {
-  const posts = await getCollection('posts', ({ data }) => !import.meta.env.PROD || !data.draft);
+  return getPosts(false);
+}
+
+/** 文章路由入口：开发环境额外生成草稿页，便于通过 URL 直接预览。 */
+export async function getPostRoutes(): Promise<Post[]> {
+  return getPosts(import.meta.env.DEV);
+}
+
+async function getPosts(includeDrafts: boolean): Promise<Post[]> {
+  const posts = await getCollection('posts', ({ data }) => includeDrafts || !data.draft);
   return posts.sort((a, b) => {
     const diff = b.data.published.valueOf() - a.data.published.valueOf();
     if (diff !== 0) return diff;
@@ -61,7 +70,6 @@ export function getCategoryIcon(category?: string): string {
 
 export interface PostMetaData {
   title: string;
-  draft: boolean;
   published: Date;
   updated: Date;
   showUpdated: boolean;
@@ -81,7 +89,6 @@ export function getPostMeta(post: Post): PostMetaData {
   const category = getPostCategory(post);
   return {
     title: post.data.title,
-    draft: post.data.draft,
     published,
     updated,
     showUpdated:

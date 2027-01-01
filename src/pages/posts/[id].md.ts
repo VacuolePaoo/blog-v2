@@ -1,11 +1,11 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { getSortedPosts, type Post } from '../../utils/posts';
+import { getPostRoutes, type Post } from '../../utils/posts';
 import { readRawPostMarkdown } from '../../utils/posts-raw';
 
 export const prerender = true;
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const posts = await getSortedPosts();
+  const posts = await getPostRoutes();
   return posts.map((post) => ({
     params: { id: post.id },
     props: { post },

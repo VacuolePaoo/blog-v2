@@ -2,15 +2,16 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
-import { getAdjacentPosts, getSortedPosts, type Post } from '../../utils/posts';
+import { getAdjacentPosts, getPostRoutes, getSortedPosts, type Post } from '../../utils/posts';
 
 export const getStaticPaths = (async () => {
-  const posts = await getSortedPosts();
-  return posts.map((post) => ({
+  const routes = await getPostRoutes();
+  const published = await getSortedPosts();
+  return routes.map((post) => ({
     params: { id: post.id },
     props: {
       post,
-      ...getAdjacentPosts(posts, post.id),
+      ...getAdjacentPosts(published, post.id),
     },
   }));
 }) satisfies GetStaticPaths;
