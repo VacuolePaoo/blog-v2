@@ -1,27 +1,31 @@
 ---
+import { Icon } from 'astro-icon/components';
 import { formatRowDate } from '../../utils/date';
+import { getCategoryIcon, getPostCategory, type Post } from '../../utils/posts';
 import { getPostUrl } from '../../utils/url';
-import type { Post } from '../../utils/posts';
-import DraftBadge from '../ui/DraftBadge.astro';
 
 interface Props {
   post: Post;
 }
 const { post } = Astro.props;
+const category = getPostCategory(post);
+const categoryIcon = getCategoryIcon(category);
 ---
 <article>
   <a
     href={getPostUrl(post)}
-    class="group grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 rounded-md py-2 active:bg-background-secondary sm:grid-cols-[5rem_minmax(0,1fr)] sm:py-1.5"
+    class="group grid min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-baseline gap-x-2 rounded-md py-2 active:bg-background-secondary sm:grid-cols-[5rem_auto_minmax(0,1fr)] sm:py-1.5"
   >
-    <div class="flex shrink-0 items-baseline text-2xs leading-4 text-text-second sm:text-sm sm:leading-5">
-      <time datetime={post.data.published.toISOString()} class="font-mono">{formatRowDate(post.data.published)}</time>
-    </div>
-    <div class="flex min-w-0 items-baseline gap-2">
-      <span
-        class="type-item-title flex-1 text-balance underline-offset-4 [overflow-wrap:anywhere] group-hover:underline"
-      >{post.data.title}</span>
-      {post.data.draft && <DraftBadge />}
-    </div>
+    <time
+      datetime={post.data.published.toISOString()}
+      class="shrink-0 font-semibold text-base leading-6 text-text-second tabular-nums"
+    >{formatRowDate(post.data.published)}</time>
+    <Icon name={categoryIcon} size={20} class="self-center text-text-second" aria-hidden="true" />
+    <span
+      class="type-item-title min-w-0 text-balance underline-offset-4 [overflow-wrap:anywhere] group-hover:underline"
+    >
+      <span class="sr-only">分类：{category} </span>
+      {post.data.title}
+    </span>
   </a>
 </article>
