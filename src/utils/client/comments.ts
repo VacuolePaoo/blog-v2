@@ -1,8 +1,3 @@
-import {
-  type CommentCodeController,
-  setupCommentCodeRendering,
-  twikooPrismCdn,
-} from './comment-code';
 import { onPageMount } from './page-lifecycle';
 
 type TwikooModule = {
@@ -18,6 +13,7 @@ declare global {
 
 let assetsPromise: Promise<TwikooModule> | null = null;
 let twikooModule: TwikooModule | null = null;
+let commentCodePromise: Promise<typeof import('./comment-code')> | null = null;
 
 function loadAssets(cssPath: string, scriptPath: string): Promise<TwikooModule> {
   if (twikooModule) return Promise.resolve(twikooModule);
@@ -111,15 +107,39 @@ function labelCommentControls(host: HTMLElement): void {
     });
 }
 
+function hasPendingCommentCode(host: HTMLElement): boolean {
+  for (const pre of host.querySelectorAll('.tk-content pre')) {
+    if (!pre.closest('.expressive-code, [data-comment-code]')) return true;
+  }
+  return false;
+}
+
+function ensureCommentCode(host: HTMLElement): void {
+  if (!hasPendingCommentCode(host)) return;
+  commentCodePromise ??= import('./comment-code');
+  commentCodePromise
+    .then((mod) => mod.renderCommentCode(host))
+    .catch((error: unknown) => {
+      commentCodePromise = null;
+      console.warn('[Comments] 评论代码块模块加载失败：', error);
+    });
+}
+
 export function initComments(options: CommentMountOptions): void {
   onPageMount(() => {
     const host = document.getElementById('tcomment');
     if (!host) return;
 
     let cancelled = false;
-    let labelObserver: MutationObserver | null = null;
-    let codeController: CommentCodeController | null = null;
+    let contentObserver: MutationObserver | null = null;
     const section = host.closest('section') ?? host;
+
+    const syncContent = () => {
+      if (cancelled) return;
+      labelCommentControls(host);
+      ensureCommentCode(host);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -128,19 +148,25 @@ export function initComments(options: CommentMountOptions): void {
           .then((twikoo) => {
             if (cancelled || !host.isConnected) return;
             labelCommentControls(host);
-            labelObserver = new MutationObserver(() => labelCommentControls(host));
-            labelObserver.observe(host, { childList: true, subtree: true });
-            codeController = setupCommentCodeRendering(host);
+            let queued = false;
+            contentObserver = new MutationObserver(() => {
+              if (queued) return;
+              queued = true;
+              queueMicrotask(() => {
+                queued = false;
+                if (!cancelled && host.isConnected) syncContent();
+              });
+            });
+            contentObserver.observe(host, { childList: true, subtree: true });
             return twikoo.init({
               el: host,
               envId: options.envId,
               path: location.pathname,
               lang: 'zh-CN',
-              prismCdn: twikooPrismCdn,
-              onCommentLoaded: () => codeController?.scan(),
+              onCommentLoaded: syncContent,
             });
           })
-          .catch((error) => {
+          .catch((error: unknown) => {
             console.error('[Twikoo] 评论加载失败：', error);
           });
       },
@@ -151,8 +177,7 @@ export function initComments(options: CommentMountOptions): void {
     return () => {
       cancelled = true;
       observer.disconnect();
-      labelObserver?.disconnect();
-      codeController?.destroy();
+      contentObserver?.disconnect();
     };
   });
 }

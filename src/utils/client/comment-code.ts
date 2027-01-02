@@ -1,8 +1,5 @@
-import { CODE_LANGUAGE_ICONS } from 'virtual:code-language-icons';
 import type { ExpressiveCodeEngine } from '@expressive-code/core';
 import type { toHtml } from 'hast-util-to-html';
-import { pluginCodeLanguageHeader } from '../../plugins/code-language-header';
-import { pluginLineHighlight } from '../../plugins/line-highlight';
 
 interface CodeRuntime {
   engine: ExpressiveCodeEngine;
@@ -17,19 +14,12 @@ interface PendingBlock {
 
 const COMMENT_CODE_ATTR = 'data-comment-code';
 const STYLE_ATTR = 'data-comment-code-styles';
-const PRISM_CDN = 'https://s4.zstatic.net/npm/prismjs@1.30.0';
 
 let runtimePromise: Promise<CodeRuntime> | null = null;
-let languagesPromise: Promise<Record<string, unknown>> | null = null;
 let stylesPromise: Promise<void> | null = null;
 let ownStylesInjected = false;
 const queue: PendingBlock[] = [];
 let processing = false;
-
-const PLAIN_LANGUAGES = new Set(['text', 'ansi']);
-
-/** Twikoo 后台若仍开着自带高亮，至少让 Prism 从国内可访问的 CDN 加载。 */
-export const twikooPrismCdn = PRISM_CDN;
 
 function loadRuntime(): Promise<CodeRuntime> {
   if (runtimePromise) return runtimePromise;
@@ -39,8 +29,11 @@ function loadRuntime(): Promise<CodeRuntime> {
     import('hast-util-to-html'),
     import('@shikijs/themes/min-light'),
     import('@shikijs/themes/aurora-x'),
+    import('virtual:code-language-icons'),
+    import('../../plugins/code-language-header'),
+    import('../../plugins/line-highlight'),
   ])
-    .then(([ec, html, light, dark]) => {
+    .then(([ec, html, light, dark, iconModule, headerPlugin, lineHighlight]) => {
       const engine = new ec.ExpressiveCode({
         themes: [
           new ec.ExpressiveCodeTheme(light.default),
@@ -50,7 +43,12 @@ function loadRuntime(): Promise<CodeRuntime> {
         themeCssSelector: (theme) => (theme.type === 'dark' ? '.dark' : ':root'),
         useThemedScrollbars: false,
         textMarkers: false,
-        plugins: [pluginLineHighlight(), pluginCodeLanguageHeader(CODE_LANGUAGE_ICONS)],
+        // 评论区可能出现任意语言，未知语言回退 txt 属预期，不输出控制台警告
+        logger: { warn: () => {} },
+        plugins: [
+          lineHighlight.pluginLineHighlight(),
+          headerPlugin.pluginCodeLanguageHeader(iconModule.CODE_LANGUAGE_ICONS),
+        ],
         frames: {
           showCopyToClipboardButton: false,
         },
@@ -81,12 +79,12 @@ function loadRuntime(): Promise<CodeRuntime> {
 }
 
 function injectStyles(engine: ExpressiveCodeEngine): Promise<void> {
-  if (ownStylesInjected) return Promise.resolve();
-  if (document.querySelector(`style[${STYLE_ATTR}]`)) {
+  if (
+    ownStylesInjected ||
+    document.querySelector(`style[${STYLE_ATTR}]`) ||
+    document.querySelector('.expressive-code')
+  ) {
     ownStylesInjected = true;
-    return Promise.resolve();
-  }
-  if (document.querySelector('.expressive-code link[rel="stylesheet"]')) {
     return Promise.resolve();
   }
   if (stylesPromise) return stylesPromise;
@@ -109,29 +107,6 @@ function injectStyles(engine: ExpressiveCodeEngine): Promise<void> {
   return stylesPromise;
 }
 
-function loadLanguages(): Promise<Record<string, unknown>> {
-  if (languagesPromise) return languagesPromise;
-  languagesPromise = import('shiki/langs')
-    .then((mod) => {
-      const map = mod.bundledLanguages as unknown as Record<string, unknown>;
-      if (!map || typeof map !== 'object') {
-        throw new Error('Shiki 语言表加载失败');
-      }
-      return map;
-    })
-    .catch((error: unknown) => {
-      languagesPromise = null;
-      throw error;
-    });
-  return languagesPromise;
-}
-
-async function isLanguageSupported(language: string): Promise<boolean> {
-  if (PLAIN_LANGUAGES.has(language)) return true;
-  const languages = await loadLanguages();
-  return Object.hasOwn(languages, language);
-}
-
 function detectLanguage(pre: HTMLPreElement, code: HTMLElement): string {
   const className = `${code.className} ${pre.className}`;
   const match = className.match(/(?:^|\s)(?:language|lang)-([^\s]+)/i);
@@ -150,11 +125,9 @@ function collectBlocks(root: ParentNode): void {
   const pres = root.querySelectorAll<HTMLPreElement>('.tk-content pre');
   for (const pre of pres) {
     if (!pre.isConnected) continue;
-    if (pre.closest('.expressive-code')) continue;
-    if (pre.closest(`[${COMMENT_CODE_ATTR}]`)) continue;
+    if (pre.closest('.expressive-code') || pre.closest(`[${COMMENT_CODE_ATTR}]`)) continue;
     const codeEl = pre.querySelector<HTMLElement>('code');
     if (!codeEl) continue;
-    if (!pre.closest('.tk-content')) continue;
 
     pre.setAttribute(COMMENT_CODE_ATTR, 'pending');
     queue.push({
@@ -176,11 +149,6 @@ async function processQueue(): Promise<void> {
       if (!item?.pre.isConnected) continue;
 
       try {
-        if (!(await isLanguageSupported(item.language))) {
-          item.pre.setAttribute(COMMENT_CODE_ATTR, 'unsupported');
-          continue;
-        }
-
         const runtime = await loadRuntime();
         await injectStyles(runtime.engine);
         const rendered = await runtime.engine.render({
@@ -201,7 +169,7 @@ async function processQueue(): Promise<void> {
         const target = item.pre.closest<HTMLElement>('.code-toolbar') ?? item.pre;
         target.replaceWith(block);
       } catch (error) {
-        item.pre.setAttribute(COMMENT_CODE_ATTR, 'failed');
+        if (item.pre.isConnected) item.pre.setAttribute(COMMENT_CODE_ATTR, 'failed');
         console.warn('[Comments] 评论代码块高亮失败，已保留原代码块：', error);
       }
     }
@@ -211,37 +179,8 @@ async function processQueue(): Promise<void> {
   }
 }
 
-export interface CommentCodeController {
-  scan(): void;
-  destroy(): void;
-}
-
-/** 监听评论正文，按需将 Twikoo 代码块替换为博客的 Expressive Code 渲染结果。 */
-export function setupCommentCodeRendering(host: HTMLElement): CommentCodeController {
-  let cancelled = false;
-  let timer: number | null = null;
-
-  const scheduleScan = () => {
-    if (cancelled || timer !== null) return;
-    timer = window.setTimeout(() => {
-      timer = null;
-      if (cancelled || !host.isConnected) return;
-      collectBlocks(host);
-    }, 0);
-  };
-
-  const observer = new MutationObserver(scheduleScan);
-  observer.observe(host, { childList: true, subtree: true });
-
-  return {
-    scan: scheduleScan,
-    destroy() {
-      cancelled = true;
-      observer.disconnect();
-      if (timer !== null) {
-        window.clearTimeout(timer);
-        timer = null;
-      }
-    },
-  };
+/** 按需把评论正文里的 Twikoo 代码块替换为博客的 Expressive Code 渲染结果。 */
+export function renderCommentCode(host: HTMLElement): void {
+  if (!host.isConnected) return;
+  collectBlocks(host);
 }
