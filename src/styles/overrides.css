@@ -273,74 +273,51 @@
   .reading-prompt {
     position: fixed;
     left: 50%;
-    bottom: 1.25rem;
+    bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
     z-index: 30;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    max-width: calc(100vw - 2rem);
-    padding: 0.5rem 0.625rem 0.5rem 0.875rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(356px, calc(100vw - 2rem));
+    min-height: 58px;
+    padding: 0 1.25rem 0 1.125rem;
+    border: 1px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
     background: var(--background-color);
-    color: var(--text-second);
-    box-shadow: 0 6px 20px color-mix(in oklab, var(--text-primary) 10%, transparent);
+    color: var(--text-primary);
+    box-shadow: 0 8px 24px color-mix(in oklab, var(--text-primary) 12%, transparent);
     font-size: var(--font-size-sm);
     line-height: 20px;
     transform: translateX(-50%);
   }
 
   .reading-prompt__text {
-    white-space: nowrap;
-  }
-
-  .reading-prompt__text strong {
     color: var(--text-primary);
     font-weight: var(--font-weight-medium);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
-  .reading-prompt__action,
-  .reading-prompt__close {
+  .reading-prompt__action {
     border: 0;
-    background: transparent;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--text-primary);
+    color: var(--background-color);
     font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 24px;
+    white-space: nowrap;
     cursor: pointer;
     transition:
       color var(--duration-fast) var(--ease-out),
       background-color var(--duration-fast) var(--ease-out);
   }
 
-  .reading-prompt__action {
-    padding: 0.125rem 0.25rem;
-    border-radius: var(--radius-sm);
-    color: var(--accent);
-    font-weight: var(--font-weight-medium);
-    white-space: nowrap;
-  }
-
   .reading-prompt__action:hover {
-    color: var(--accent-hover);
-    text-decoration: underline;
-    text-underline-offset: 0.24em;
-  }
-
-  .reading-prompt__close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0;
-    border-radius: var(--radius-sm);
-    color: var(--text-tertiary);
-    font-size: 1rem;
-    line-height: 1;
-  }
-
-  .reading-prompt__close:hover {
-    background: var(--background-secondary);
-    color: var(--text-primary);
+    background: var(--text-second);
   }
 
   /* 主题切换下拉菜单：悬浮或键盘操作时由脚本控制显示，点击按钮不会关闭 */

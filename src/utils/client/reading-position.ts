@@ -6,6 +6,8 @@ const SAVE_DELAY = 180;
 const COMPLETE_PROGRESS = 0.98;
 const MIN_SAVE_PROGRESS = 0.02;
 const PROMPT_HIDE_DISTANCE = 32;
+const NEAR_SAVED_DISTANCE = 80;
+const PROMPT_TIMEOUT = 10_000;
 
 function readSavedProgress(key: string): number | null {
   try {
@@ -29,6 +31,25 @@ export function initReadingPosition(): void {
     let completed = false;
     let prompt: HTMLElement | null = null;
     let promptScrollY = 0;
+    let dismissTimer = 0;
+    let dismissStartedAt = 0;
+    let dismissRemaining = PROMPT_TIMEOUT;
+
+    const stopDismissTimer = () => {
+      if (!dismissTimer) return;
+      window.clearTimeout(dismissTimer);
+      dismissTimer = 0;
+      dismissRemaining = Math.max(0, dismissRemaining - (performance.now() - dismissStartedAt));
+    };
+
+    const startDismissTimer = () => {
+      if (dismissTimer || !prompt) return;
+      dismissStartedAt = performance.now();
+      dismissTimer = window.setTimeout(() => {
+        dismissTimer = 0;
+        hidePrompt();
+      }, dismissRemaining);
+    };
 
     const removeSaved = () => {
       try {
@@ -60,7 +81,13 @@ export function initReadingPosition(): void {
       );
     };
 
+    const getTargetScroll = (progress: number) => {
+      const metrics = getMetrics();
+      return metrics.start + progress * (metrics.end - metrics.start);
+    };
+
     const hidePrompt = () => {
+      stopDismissTimer();
       prompt?.remove();
       prompt = null;
     };
@@ -92,20 +119,20 @@ export function initReadingPosition(): void {
       element.id = 'reading-prompt';
       element.className = 'reading-prompt';
       element.setAttribute('aria-label', '阅读进度提示');
+      element.setAttribute('role', 'status');
       element.innerHTML = `
-        <span class="reading-prompt__text">上次阅读到了 <strong>${Math.round(progress * 100)}%</strong></span>
+        <span class="reading-prompt__text">上次读到 ${Math.round(progress * 100)}%</span>
         <button type="button" class="reading-prompt__action">继续阅读</button>
-        <button type="button" class="reading-prompt__close" aria-label="关闭阅读提示"><span aria-hidden="true">×</span></button>
       `;
       document.body.appendChild(element);
       prompt = element;
       promptScrollY = window.scrollY;
+      dismissRemaining = PROMPT_TIMEOUT;
 
       element.querySelector<HTMLButtonElement>('.reading-prompt__action')?.addEventListener(
         'click',
         () => {
-          const metrics = getMetrics();
-          const target = metrics.start + progress * (metrics.end - metrics.start);
+          const target = getTargetScroll(progress);
           hidePrompt();
           restoring = true;
           scrollPageTo(target, {
@@ -119,9 +146,18 @@ export function initReadingPosition(): void {
         },
         { signal },
       );
-      element
-        .querySelector<HTMLButtonElement>('.reading-prompt__close')
-        ?.addEventListener('click', hidePrompt, { signal });
+      element.addEventListener('pointerenter', stopDismissTimer, { signal });
+      element.addEventListener('pointerleave', startDismissTimer, { signal });
+      element.addEventListener('focusin', stopDismissTimer, { signal });
+      element.addEventListener(
+        'focusout',
+        (event: FocusEvent) => {
+          const next = event.relatedTarget;
+          if (!(next instanceof Node) || !element.contains(next)) startDismissTimer();
+        },
+        { signal },
+      );
+      startDismissTimer();
     };
 
     const onScroll = () => {
@@ -142,7 +178,9 @@ export function initReadingPosition(): void {
         removeSaved();
       } else if (!location.hash) {
         if (getProgress() >= COMPLETE_PROGRESS) removeSaved();
-        else showPrompt(saved);
+        else if (Math.abs(window.scrollY - getTargetScroll(saved)) > NEAR_SAVED_DISTANCE) {
+          showPrompt(saved);
+        }
       }
     }
 
