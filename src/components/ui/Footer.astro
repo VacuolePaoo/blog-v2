@@ -1,17 +1,30 @@
 ---
-import { Icon } from 'astro-icon/components';
-import { licenseConfig, site } from '../../config/site';
-import { parseDate } from '../../utils/date';
+import { Icon } from "astro-icon/components";
+import { licenseConfig, site } from "../../config/site";
 
-const startYear = parseDate(site.date.since).getFullYear();
+const startYear = new Date(site.date.since).getFullYear();
 const currentYear = new Date().getFullYear();
-const yearText = startYear === currentYear ? `${currentYear}` : `${startYear}–${currentYear}`;
+const yearText =
+  startYear === currentYear ? `${currentYear}` : `${startYear}–${currentYear}`;
 ---
-<footer role="contentinfo" class="mx-auto w-full max-w-[768px] border-t border-border-secondary p-4 text-left text-sm sm:px-6">
+
+<footer
+  role="contentinfo"
+  class="mx-auto w-full max-w-[768px] border-t border-border-secondary p-4 text-left text-sm sm:px-6"
+>
   <div class="flex flex-col gap-3">
     <div class="flex items-center gap-2">
-      <img src={site.author.avatar} alt="" width="20" height="20" class="h-5 w-5 rounded-full no-lightbox" loading="lazy" />
-      <span class="text-base font-semibold text-text-primary">{site.info.name}</span>
+      <img
+        src={site.author.avatar}
+        alt=""
+        width="20"
+        height="20"
+        class="h-5 w-5 rounded-full no-lightbox"
+        loading="lazy"
+      />
+      <span class="text-base font-semibold text-text-primary">
+        {site.info.name}
+      </span>
       <a
         href="/rss.xml"
         class="footer-rss no-lightbox"
@@ -25,9 +38,18 @@ const yearText = startYear === currentYear ? `${currentYear}` : `${startYear}–
     <span class="text-text-second">{site.info.subtitle}</span>
     <span class="text-xs text-text-second">
       除特殊说明外，所有文章均以
-      <a href={licenseConfig.url} target="_blank" rel="noopener noreferrer license" class="link">CC BY-NC-SA 4.0</a>
+      <a
+        href={licenseConfig.url}
+        target="_blank"
+        rel="noopener noreferrer license"
+        class="link"
+      >
+        CC BY-NC-SA 4.0
+      </a>
       协议共享，转载请注明原文出处。
     </span>
-    <span class="text-xs text-text-second">&copy; {yearText} {site.author.name}</span>
+    <span class="text-xs text-text-second">
+      &copy; {yearText} {site.author.name}
+    </span>
   </div>
 </footer>

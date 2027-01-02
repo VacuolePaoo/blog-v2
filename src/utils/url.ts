@@ -2,17 +2,12 @@ import { site } from '../config/site';
 
 type PostRef = { id: string };
 
-function normalizeSiteBase(base: string | URL = site.info.url): string {
-  const value = base instanceof URL ? base.href : base;
-  return value.endsWith('/') ? value : `${value}/`;
-}
-
 export function getSiteRoot(base: string | URL = site.info.url): string {
-  return normalizeSiteBase(base);
+  return new URL(base).href;
 }
 
 export function getAbsoluteUrl(path: string, base: string | URL = site.info.url): string {
-  return new URL(path, normalizeSiteBase(base)).href;
+  return new URL(path, getSiteRoot(base)).href;
 }
 
 export function getPostUrl(post: PostRef | string): string {

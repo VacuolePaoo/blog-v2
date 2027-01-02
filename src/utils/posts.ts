@@ -6,10 +6,16 @@ import {
   profileConfig,
   site,
 } from '../config/site';
-import { parseDate } from './date';
-import { getCategoryUrl, getPageUrl, getPostMarkdownUrl, getPostUrl } from './url';
+import { getCategoryUrl, getPageUrl, getPostUrl } from './url';
 
 export type Post = CollectionEntry<'posts'>;
+
+interface PostContentData {
+  plainText: string;
+  wordCount: number;
+}
+
+const contentCache = new Map<string, { body: string; data: PostContentData }>();
 
 /** 列表、归档、订阅与搜索统一过滤草稿。 */
 export async function getSortedPosts(): Promise<Post[]> {
@@ -30,7 +36,7 @@ async function getPosts(includeDrafts: boolean): Promise<Post[]> {
   });
 }
 
-export function getPlainText(markdown: string): string {
+function stripMarkdown(markdown: string): string {
   return markdown
     .replace(/^---[\s\S]*?---/m, '')
     .replace(/```[\s\S]*?```/g, ' ')
@@ -44,20 +50,38 @@ export function getPlainText(markdown: string): string {
     .trim();
 }
 
+function countWords(text: string): number {
+  const cjk = text.match(/[\u4e00-\u9fff]/g)?.length ?? 0;
+  const latinWords = text
+    .replace(/[\u4e00-\u9fff]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return cjk + latinWords;
+}
+
+function getPostContent(post: Post): PostContentData {
+  const body = post.body ?? '';
+  const cached = contentCache.get(post.id);
+  if (cached && cached.body === body) return cached.data;
+  const plainText = stripMarkdown(body);
+  const data = { plainText, wordCount: countWords(plainText) };
+  contentCache.set(post.id, { body, data });
+  return data;
+}
+
+/** 同一篇文章的正文字符串，摘要、字数、搜索与元数据共用。 */
+export function getPostPlainText(post: Post): string {
+  return getPostContent(post).plainText;
+}
+
 export function getExcerpt(post: Post, maxLength = 160): string {
   if (post.data.description) return post.data.description;
-  const text = getPlainText(post.body ?? '');
+  const text = getPostPlainText(post);
   return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
 }
 
 export function getWordCount(post: Post): number {
-  const text = getPlainText(post.body ?? '');
-  const cjk = text.match(/[一-鿿]/g)?.length ?? 0;
-  const latinWords = text
-    .replace(/[一-鿿]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean).length;
-  return cjk + latinWords;
+  return getPostContent(post).wordCount;
 }
 
 export function getPostCategory(post: Pick<Post, 'data'>): string {
@@ -78,7 +102,6 @@ export interface PostMetaData {
   categoryUrl: string;
   wordCount: number;
   postUrl: string;
-  markdownUrl: string;
   stale: boolean;
 }
 
@@ -98,7 +121,6 @@ export function getPostMeta(post: Post): PostMetaData {
     categoryUrl: getCategoryUrl(category),
     wordCount: getWordCount(post),
     postUrl: getPostUrl(post),
-    markdownUrl: getPostMarkdownUrl(post),
     stale: isStale(post),
   };
 }
@@ -145,7 +167,7 @@ export interface ArchiveYearMeta {
   identity?: string;
 }
 
-/** 归档年份标题的年龄与身份信息，身份按配置的年份区间匹配。 */
+/** 归档年份标题的年龄与身份信息，年龄按出生年份与归档年份的差值计算。 */
 export function getArchiveYearMeta(year: number): ArchiveYearMeta {
   const identity = profileConfig.identities.find(
     ({ startYear, endYear }) => year >= startYear && year <= endYear,
@@ -166,14 +188,6 @@ export function groupPostsByYear(posts: Post[]): ArchiveGroup[] {
   return Array.from(map.entries())
     .sort((a, b) => b[0] - a[0])
     .map(([year, list]) => ({ year, posts: list }));
-}
-
-export function getAdjacentPosts(posts: Post[], currentId: string) {
-  const index = posts.findIndex((p) => p.id === currentId);
-  return {
-    prev: index > 0 ? posts[index - 1] : undefined,
-    next: index >= 0 && index < posts.length - 1 ? posts[index + 1] : undefined,
-  };
 }
 
 export type PostPage = {
@@ -200,11 +214,6 @@ export function getPostPage(
     prevUrl: currentPage > 1 ? getPageUrl(currentPage - 1) : undefined,
     nextUrl: currentPage < totalPages ? getPageUrl(currentPage + 1) : undefined,
   };
-}
-
-export function getAgeYears(): number {
-  const start = parseDate(site.date.since).getTime();
-  return Math.max(0, (Date.now() - start) / (365.25 * 86_400_000));
 }
 
 export function isStale(post: Post): boolean {

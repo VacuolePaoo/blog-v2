@@ -1,6 +1,6 @@
 import { insertMultiple, save } from '@orama/orama';
 import type { APIRoute } from 'astro';
-import { getExcerpt, getPlainText, getPostCategory, getSortedPosts } from '../utils/posts';
+import { getExcerpt, getPostCategory, getPostPlainText, getSortedPosts } from '../utils/posts';
 import { createSearchIndex } from '../utils/search';
 import { getPostUrl } from '../utils/url';
 
@@ -18,7 +18,7 @@ export const GET: APIRoute = async () => {
       description: getExcerpt(post),
       category: getPostCategory(post),
       tags: post.data.tags.join(' '),
-      body: getPlainText(post.body ?? '').slice(0, 4000),
+      body: getPostPlainText(post).slice(0, 4000),
     })),
   );
   const data = save(db);
