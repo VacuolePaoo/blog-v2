@@ -1,5 +1,5 @@
 ---
-import { tocConfig } from '../../config/site';
+import { tocConfig } from "../../config/site";
 
 interface Heading {
   depth: number;
@@ -11,8 +11,11 @@ interface Props {
 }
 const { headings } = Astro.props;
 const { minDepth, maxDepth, showCount } = tocConfig;
-const items = headings.filter((h) => h.depth >= minDepth && h.depth <= maxDepth);
+const items = headings.filter(
+  (h) => h.depth >= minDepth && h.depth <= maxDepth,
+);
 ---
+
 {items.length > 0 && (
   <>
     <nav
@@ -24,14 +27,20 @@ const items = headings.filter((h) => h.depth >= minDepth && h.depth <= maxDepth)
       <p class="mb-4 text-2xs leading-4 font-medium text-text-tertiary">目录</p>
       <ul class="text-sm">
         {items.map((item, index) => (
-          <li class={`toc-item ${item.depth === 3 ? 'pl-3' : ''} ${index < showCount ? 'is-visible' : ''}`}>
+          <li
+            class={`toc-item ${item.depth === 3 ? "pl-3" : ""} ${index < showCount ? "is-visible" : ""}`}
+          >
             <a
               href={`#${item.slug}`}
               data-toc-link
               data-no-swup
+              aria-current={index === 0 ? "location" : undefined}
+              data-active={index === 0 ? "true" : undefined}
               title={item.text}
               class="toc-link"
-            >{item.text}</a>
+            >
+              {item.text}
+            </a>
           </li>
         ))}
       </ul>
@@ -39,12 +48,32 @@ const items = headings.filter((h) => h.depth >= minDepth && h.depth <= maxDepth)
     <details class="toc-disclosure toc-mobile mb-8 rounded-md border border-border-color bg-background-secondary">
       <summary class="flex items-center justify-between rounded-md px-4 py-2.5 text-sm leading-5 font-medium text-text-primary transition-colors hover:bg-background-tertiary">
         <span>本文目录</span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m9 6 6 6-6 6" />
+        </svg>
       </summary>
       <ul class="space-y-1 px-4 pt-1 pb-3">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <li>
-            <a href={`#${item.slug}`} data-toc-link class={`toc-link ${item.depth === 3 ? 'pl-3' : ''}`}>{item.text}</a>
+            <a
+              href={`#${item.slug}`}
+              data-toc-link
+              aria-current={index === 0 ? "location" : undefined}
+              data-active={index === 0 ? "true" : undefined}
+              class={`toc-link ${item.depth === 3 ? "pl-3" : ""}`}
+            >
+              {item.text}
+            </a>
           </li>
         ))}
       </ul>
