@@ -25,7 +25,7 @@
 | 样式 | Tailwind CSS 4（`@tailwindcss/vite`）+ `@tailwindcss/typography` | CSS-first 配置（`@theme` / `@theme inline` / `@utility`），深色模式用 `.dark` 类 |
 | 交互组件 | **Svelte 5** | 仅用于需要状态的交互块（如搜索弹窗内容、归档筛选等） |
 | TSX / React | React 19（可选；当前未安装，仅在确有 TSX 需求时用 `pnpm add` 安装，如 OG 渲染器） | 不与 Svelte 混写页面 UI 组件，不为了单个小按钮引入 React 岛屿 |
-| 代码块 | `astro-expressive-code` + 官方行号插件 + 本站行高亮插件 | 渲染与行号用 EC 原生能力，仅保留 `{行号}` 行高亮；语言标题图标由 `src/config/code-languages.ts` 映射表在构建时按前缀从对应 Iconify 图标库（Catppuccin、Tabler、Font Awesome Brands）按需解析，并由 `src/plugins/code-language-header.ts` 在渲染阶段写入 header（文章构建与评论运行时共用，不在客户端后插），复制按钮由本站客户端自绘，颜色字体接设计 token |
+| 代码块 | `astro-expressive-code` + 官方行号插件 + 本站行高亮插件 | 渲染与行号用 EC 原生能力，仅保留 `{行号}` 行高亮；语言标题图标由 `src/config/icons.ts` 的统一图标映射在构建时按前缀从对应 Iconify 图标库（Catppuccin、Tabler、Font Awesome Brands）按需解析，并由 `src/plugins/code-language-header.ts` 在渲染阶段写入 header（文章构建与评论运行时共用，不在客户端后插），复制按钮由本站客户端自绘，颜色字体接设计 token |
 | 图标 | `astro-icon` + `@iconify-json/tabler` + `@iconify-json/fa7-brands` | 构建期内联 SVG，全站只此一套图标机制 |
 | 搜索 | Orama（`@orama/orama`）+ 官方中文分词器（`@orama/tokenizers`） | 构建期静态索引 `/search.json`，首次打开搜索时再拉取 |
 | 评论 | 自托管 Twikoo fork 客户端（`public/twikoo/twikoo.nocss.js`） | `envId: https://twikoo.vacu.top/`，进入视口懒加载，样式轻量 token 化覆盖 |
