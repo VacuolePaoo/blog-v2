@@ -1,5 +1,4 @@
 import { onPageMount } from './page-lifecycle';
-import { scrollToElement } from './scroll';
 
 interface TocItem {
   id: string;
@@ -7,21 +6,32 @@ interface TocItem {
   element: HTMLElement;
 }
 
+const ACTIVE_ANCHOR_RATIO = 0.25;
+const BOTTOM_TOLERANCE = 2;
+
+function getLinkId(link: HTMLAnchorElement): string {
+  const href = link.getAttribute('href') ?? '';
+  if (!href.startsWith('#')) return '';
+  const raw = href.slice(1);
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 export function initTocSpy(): void {
-  onPageMount(() => {
+  onPageMount(({ signal }) => {
     const nav = document.querySelector<HTMLElement>('main .toc-desktop');
     if (!nav) return;
 
     const configuredShowCount = Number.parseInt(nav.dataset.showCount ?? '', 10);
     const showCount = configuredShowCount > 0 ? configuredShowCount : 5;
     const desktopLinks = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-    const allLinks = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>('main [data-toc-link]'),
-    );
+    const allLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
     const items: TocItem[] = [];
     for (const link of desktopLinks) {
-      const href = link.getAttribute('href') ?? '';
-      const id = href.startsWith('#') ? href.slice(1) : '';
+      const id = getLinkId(link);
       const element = id ? document.getElementById(id) : null;
       if (id && element) items.push({ id, link, element });
     }
@@ -37,15 +47,15 @@ export function initTocSpy(): void {
       let end = count;
       if (!expanded && count > showCount) {
         const activeIndex = items.findIndex((item) => item.id === activeId);
-        if (activeIndex === -1) {
-          end = showCount;
-        } else {
-          start = Math.max(0, activeIndex - 2);
+        if (activeIndex !== -1) {
+          start = Math.max(0, activeIndex - Math.floor(showCount / 2));
           end = start + showCount;
           if (end > count) {
             end = count;
             start = Math.max(0, end - showCount);
           }
+        } else {
+          end = showCount;
         }
       }
       items.forEach((item, index) => {
@@ -65,7 +75,7 @@ export function initTocSpy(): void {
       if (id === activeId) return;
       activeId = id;
       for (const link of allLinks) {
-        const isCurrent = link.getAttribute('href') === `#${id}`;
+        const isCurrent = getLinkId(link) === id;
         if (isCurrent) {
           link.setAttribute('aria-current', 'location');
           link.dataset.active = 'true';
@@ -80,55 +90,28 @@ export function initTocSpy(): void {
     const updateActive = () => {
       const scrollY = window.scrollY;
       const viewportHeight = window.innerHeight;
-      const anchor = viewportHeight * 0.2;
-      const rects = items.map(({ element }) => {
-        const rect = element.getBoundingClientRect();
-        return { top: rect.top, docTop: rect.top + scrollY };
-      });
-
-      if (scrollY > 0 && scrollY + viewportHeight >= document.documentElement.scrollHeight - 100) {
+      const atBottom =
+        scrollY + viewportHeight >= document.documentElement.scrollHeight - BOTTOM_TOLERANCE;
+      if (scrollY > 0 && atBottom) {
         setActive(items[items.length - 1].id);
         return;
       }
-      if (scrollY < rects[0].docTop - anchor) {
-        setActive(items[0].id);
-        return;
-      }
 
-      let bestId = items[0].id;
-      let bestScore = Number.NEGATIVE_INFINITY;
-      for (let i = 0; i < items.length; i++) {
-        const { top, docTop } = rects[i];
-        const next = rects[i + 1];
-        const sectionHeight = Math.max(
-          1,
-          (next ? next.docTop : document.documentElement.scrollHeight) - docTop,
-        );
-        const sectionBottom = top + sectionHeight;
-        const visible =
-          Math.max(0, Math.min(sectionBottom, viewportHeight) - Math.max(top, 0)) / sectionHeight;
-        let score = top <= anchor ? 500 - sectionHeight * 0.5 : 200 - sectionHeight;
-        if (top <= anchor && top >= anchor - 100) score = 1000 - sectionHeight;
-        score += visible * 300;
-        if (top >= 0 && top <= anchor * 2) score += 400;
-        if (score > bestScore) {
-          bestScore = score;
-          bestId = items[i].id;
-        }
+      const anchor = viewportHeight * ACTIVE_ANCHOR_RATIO;
+      let current = items[0].id;
+      for (const item of items) {
+        if (item.element.getBoundingClientRect().top <= anchor) current = item.id;
+        else break;
       }
-      setActive(bestId);
-    };
-
-    const scheduleUpdate = () => {
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        updateActive();
-      });
+      setActive(current);
     };
 
     const onScroll = () => {
       if (rafId) return;
-      scheduleUpdate();
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        updateActive();
+      });
     };
 
     const onMouseEnter = () => setExpanded(true);
@@ -136,49 +119,18 @@ export function initTocSpy(): void {
     const onFocusIn = () => setExpanded(true);
     const onFocusOut = (event: FocusEvent) => {
       const next = event.relatedTarget;
-      if (next instanceof Node && nav.contains(next)) return;
-      setExpanded(false);
+      if (!(next instanceof Node) || !nav.contains(next)) setExpanded(false);
     };
 
-    const onClick = (event: MouseEvent) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
-        return;
-      const link = event.currentTarget as HTMLAnchorElement;
-      const href = link.getAttribute('href') ?? '';
-      const id = href.startsWith('#') ? href.slice(1) : '';
-      const target = id ? document.getElementById(id) : null;
-      if (!target) return;
-      event.preventDefault();
-      scrollToElement(target);
-      window.history.pushState(window.history.state, '', `#${id}`);
-      setActive(id);
-    };
-
-    const observer = new IntersectionObserver(
-      () => {
-        updateActive();
-      },
-      { rootMargin: '-20% 0px -20% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] },
-    );
-    for (const item of items) observer.observe(item.element);
-
-    nav.addEventListener('mouseenter', onMouseEnter);
-    nav.addEventListener('mouseleave', onMouseLeave);
-    nav.addEventListener('focusin', onFocusIn);
-    nav.addEventListener('focusout', onFocusOut);
-    for (const link of allLinks) link.addEventListener('click', onClick);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    nav.addEventListener('mouseenter', onMouseEnter, { signal });
+    nav.addEventListener('mouseleave', onMouseLeave, { signal });
+    nav.addEventListener('focusin', onFocusIn, { signal });
+    nav.addEventListener('focusout', onFocusOut, { signal });
+    window.addEventListener('scroll', onScroll, { passive: true, signal });
     updateActive();
 
     return () => {
-      observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
-      nav.removeEventListener('mouseenter', onMouseEnter);
-      nav.removeEventListener('mouseleave', onMouseLeave);
-      nav.removeEventListener('focusin', onFocusIn);
-      nav.removeEventListener('focusout', onFocusOut);
-      for (const link of allLinks) link.removeEventListener('click', onClick);
-      window.removeEventListener('scroll', onScroll);
     };
   });
 }

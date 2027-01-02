@@ -154,10 +154,9 @@ export default defineConfig({
       containers: ['main'],
       theme: false,
       animationClass: false,
-      smoothScrolling: true,
+      smoothScrolling: false,
       updateBodyClass: false,
       preload: { hover: true, visible: false },
-      globalInstance: true,
     }),
   ],
 });

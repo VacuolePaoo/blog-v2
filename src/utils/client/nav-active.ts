@@ -1,3 +1,5 @@
+import { onPageMount } from './page-lifecycle';
+
 /** 在 header 持久保留时，根据当前 URL 同步文本导航的 aria-current 状态。 */
 export function syncActiveNav(): void {
   const pathname = location.pathname;
@@ -30,7 +32,7 @@ function closeMobileMenu(restoreFocus = false): void {
   if (restoreFocus) toggle?.focus();
 }
 
-/** 移动端折叠菜单：header 跨页保留，事件只绑定一次，换页时收起。 */
+/** 移动端折叠菜单：header 跨页保留，事件只绑定一次。 */
 export function initMobileMenu(): void {
   if (menuBound) return;
   menuBound = true;
@@ -58,14 +60,13 @@ export function initMobileMenu(): void {
       }
     }
   });
-  document.addEventListener('astro:page-load', () => closeMobileMenu());
 }
 
-let bound = false;
+/** 换页后统一同步导航选中态并收起可能停留在旧页面的移动菜单。 */
 export function initActiveNav(): void {
-  syncActiveNav();
-  if (bound) return;
-  bound = true;
-  document.addEventListener('astro:page-load', syncActiveNav);
-  document.addEventListener('astro:after-swap', syncActiveNav);
+  onPageMount(() => {
+    syncActiveNav();
+    closeMobileMenu();
+    return undefined;
+  });
 }

@@ -1,3 +1,5 @@
+import { onPageMount } from './page-lifecycle';
+
 export interface ScrollOptions {
   /** 目标在视口中距顶部的位置（px），默认按常驻顶栏高度再加留白计算 */
   offset?: number;
@@ -22,7 +24,6 @@ interface ActiveScroll {
 }
 
 let activeScroll: ActiveScroll | null = null;
-let lifecycleBound = false;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -122,10 +123,36 @@ export function scrollToElement(element: Element, options: ScrollOptions = {}): 
   scrollPageTo(getAnchorTop(element, options.offset), options);
 }
 
-/** 页面切换或完全离开时终止残留动画。 */
+function onHashLinkClick(event: MouseEvent): void {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const targetElement = event.target;
+  if (!(targetElement instanceof Element)) return;
+  const link = targetElement.closest<HTMLAnchorElement>('a[href^="#"]');
+  if (!link || link.classList.contains('skip-link')) return;
+
+  let id: string;
+  try {
+    id = decodeURIComponent(link.hash.slice(1));
+  } catch {
+    id = link.hash.slice(1);
+  }
+  const target = id ? document.getElementById(id) : null;
+  if (!target) return;
+
+  event.preventDefault();
+  // 阻止事件继续冒泡到 html 上 Swup 的链接委托，避免它再触发原生锚点滚动
+  event.stopPropagation();
+  scrollToElement(target);
+  history.pushState(history.state, '', `#${id}`);
+}
+
+/** 站内所有锚点点击统一走自绘滚动，页面切换或离开时终止残留动画。 */
 export function initPageScroll(): void {
-  if (lifecycleBound || typeof document === 'undefined') return;
-  lifecycleBound = true;
-  document.addEventListener('astro:before-swap', cancelPageScroll);
-  window.addEventListener('pagehide', cancelPageScroll);
+  onPageMount(({ signal }) => {
+    signal.addEventListener('abort', cancelPageScroll);
+    window.addEventListener('pagehide', cancelPageScroll, { signal });
+    window.addEventListener('click', onHashLinkClick, { capture: true, signal });
+    return undefined;
+  });
 }
