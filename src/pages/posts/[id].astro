@@ -2,23 +2,19 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
-import { getAdjacentPosts, getPostRoutes, getSortedPosts, type Post } from '../../utils/posts';
+import { getPostRoutes, type Post } from '../../utils/posts';
 
 export const getStaticPaths = (async () => {
-  const routes = await getPostRoutes();
-  const published = await getSortedPosts();
-  return routes.map((post) => ({
+  const posts = await getPostRoutes();
+  return posts.map((post) => ({
     params: { id: post.id },
-    props: {
-      post,
-      ...getAdjacentPosts(published, post.id),
-    },
+    props: { post },
   }));
 }) satisfies GetStaticPaths;
 
-const { post, prev, next } = Astro.props as { post: Post; prev?: Post; next?: Post };
+const { post } = Astro.props as { post: Post };
 const { Content, headings } = await render(post);
 ---
-<PostLayout post={post} headings={headings} prev={prev} next={next}>
+<PostLayout post={post} headings={headings}>
   <Content />
 </PostLayout>
