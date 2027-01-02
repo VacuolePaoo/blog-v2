@@ -72,6 +72,10 @@
   --duration-normal: 300ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
+  --shadow-floating:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 4px 12px -2px rgb(0 0 0 / 0.08);
+
   --sem-note: oklch(0.5 0.15 250);
   --sem-tip: oklch(0.52 0.13 160);
   --sem-important: oklch(0.5 0.17 300);
@@ -115,6 +119,10 @@ html.dark {
   --font-weight-semibold: 500;
   --font-weight-bold: 500;
   --font-weight-extrabold: 560;
+
+  --shadow-floating:
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 4px 12px -2px rgb(0 0 0 / 0.35);
 
   --sem-note: oklch(0.76 0.13 250);
   --sem-tip: oklch(0.76 0.13 160);

@@ -286,7 +286,7 @@
     border-radius: var(--radius-lg);
     background: var(--background-color);
     color: var(--text-primary);
-    box-shadow: 0 8px 24px color-mix(in oklab, var(--text-primary) 12%, transparent);
+    box-shadow: var(--shadow-floating);
     font-size: var(--font-size-sm);
     line-height: 20px;
     transform: translateX(-50%);
