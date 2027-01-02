@@ -18,61 +18,38 @@ const LABELS: Record<CopyState, string> = {
 };
 
 const RESET_DELAY = 1800;
-const ICON_SWAP_CLEANUP = 180;
 const resetTimers = new WeakMap<HTMLButtonElement, number>();
-const iconCleanupTimers = new WeakMap<HTMLButtonElement, number>();
 
-function createCopyIcon(state: CopyState): HTMLSpanElement {
-  const icon = document.createElement('span');
-  icon.className = 'code-copy-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.innerHTML = ICONS[state];
-  return icon;
+function createCopyButton(): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'code-copy';
+  button.dataset.codeCopyState = 'copy';
+  button.setAttribute('aria-label', LABELS.copy);
+  button.innerHTML = (Object.keys(ICONS) as CopyState[])
+    .map(
+      (state) =>
+        `<span class="code-copy-icon" data-icon="${state}" aria-hidden="true">${ICONS[state]}</span>`,
+    )
+    .join('');
+  return button;
 }
 
 function extractCode(block: HTMLElement): string {
-  const lineCodes = block.querySelectorAll<HTMLElement>('.ec-line > .code');
-  if (lineCodes.length > 0) {
-    return Array.from(lineCodes, (line) => line.textContent ?? '').join('\n');
+  const lines = block.querySelectorAll<HTMLElement>('.ec-line > .code');
+  if (lines.length > 0) {
+    return Array.from(lines, (line) => line.textContent ?? '').join('\n');
   }
-  const code = block.querySelector('pre code');
-  const raw = code?.textContent ?? '';
-  return raw.endsWith('\n') ? raw.slice(0, -1) : raw;
+  return (block.querySelector('pre')?.textContent ?? '').replace(/\n$/, '');
 }
 
-function legacyCopy(text: string): boolean {
-  const textarea = document.createElement('textarea');
-  textarea.value = text;
-  textarea.setAttribute('readonly', '');
-  textarea.style.position = 'fixed';
-  textarea.style.top = '0';
-  textarea.style.left = '-9999px';
-  textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
-  let copied = false;
+async function copyCode(block: HTMLElement): Promise<boolean> {
   try {
-    const legacyDocument = document as unknown as {
-      execCommand?: (commandId: string) => boolean;
-    };
-    copied = legacyDocument.execCommand?.('copy') ?? false;
+    await navigator.clipboard.writeText(extractCode(block));
+    return true;
   } catch {
-    copied = false;
+    return false;
   }
-  textarea.remove();
-  return copied;
-}
-
-async function copyText(text: string): Promise<boolean> {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // 权限或非安全上下文失败时回退到选区复制
-    }
-  }
-  return legacyCopy(text);
 }
 
 function setButtonState(button: HTMLButtonElement, state: CopyState): void {
@@ -82,31 +59,8 @@ function setButtonState(button: HTMLButtonElement, state: CopyState): void {
     resetTimers.delete(button);
   }
 
-  button.classList.toggle('is-copied', state === 'copied');
-  button.classList.toggle('is-failed', state === 'failed');
+  button.dataset.codeCopyState = state;
   button.setAttribute('aria-label', LABELS[state]);
-
-  if (button.dataset.codeCopyState !== state) {
-    button.dataset.codeCopyState = state;
-    for (const icon of button.querySelectorAll<HTMLElement>('.code-copy-icon')) {
-      icon.classList.add('is-leaving');
-    }
-    const nextIcon = createCopyIcon(state);
-    nextIcon.classList.add('is-entering');
-    button.appendChild(nextIcon);
-    void nextIcon.offsetWidth;
-    nextIcon.classList.remove('is-entering');
-
-    const previousCleanup = iconCleanupTimers.get(button);
-    if (previousCleanup !== undefined) window.clearTimeout(previousCleanup);
-    const cleanup = window.setTimeout(() => {
-      iconCleanupTimers.delete(button);
-      for (const icon of button.querySelectorAll('.code-copy-icon.is-leaving')) {
-        icon.remove();
-      }
-    }, ICON_SWAP_CLEANUP);
-    iconCleanupTimers.set(button, cleanup);
-  }
 
   if (state !== 'copy') {
     const next = window.setTimeout(() => {
@@ -122,13 +76,15 @@ function updateScrollRegion(pre: HTMLElement): void {
   if (scrollable) {
     if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0;
     pre.setAttribute('role', 'region');
+    pre.setAttribute('aria-label', '代码');
   } else if (pre.hasAttribute('tabindex')) {
     pre.removeAttribute('tabindex');
     pre.removeAttribute('role');
+    pre.removeAttribute('aria-label');
   }
 }
 
-function decorateBlock(block: HTMLElement, resizeObservers: ResizeObserver[]): void {
+function decorateBlock(block: HTMLElement, resizeObserver: ResizeObserver): void {
   if (block.dataset.codeCopyReady === 'true') return;
   const frame =
     block.querySelector<HTMLElement>(':scope > .frame') ??
@@ -136,29 +92,25 @@ function decorateBlock(block: HTMLElement, resizeObservers: ResizeObserver[]): v
   if (!frame) return;
 
   block.dataset.codeCopyReady = 'true';
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'code-copy';
-  button.dataset.codeCopyState = 'copy';
-  button.setAttribute('aria-label', LABELS.copy);
-  button.appendChild(createCopyIcon('copy'));
-  frame.appendChild(button);
+  frame.appendChild(createCopyButton());
 
   const pre = frame.querySelector<HTMLElement>(':scope > pre');
   if (pre) {
     updateScrollRegion(pre);
-    const observer = new ResizeObserver(() => updateScrollRegion(pre));
-    observer.observe(pre);
-    resizeObservers.push(observer);
+    resizeObserver.observe(pre);
   }
 }
 
 /** 为正文与评论里的 Expressive Code 代码块注入自绘复制按钮。 */
 export function initCodeCopy(): void {
-  onPageMount(() => {
+  onPageMount(({ signal }) => {
     const root = document.getElementById('main') ?? document.body;
-    const resizeObservers: ResizeObserver[] = [];
-    const decorate = (block: HTMLElement) => decorateBlock(block, resizeObservers);
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        updateScrollRegion(entry.target as HTMLElement);
+      }
+    });
+    const decorate = (block: HTMLElement) => decorateBlock(block, resizeObserver);
 
     const scan = () => {
       root
@@ -166,17 +118,20 @@ export function initCodeCopy(): void {
         .forEach(decorate);
     };
 
-    const onClick = (event: MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const button = target.closest<HTMLButtonElement>('.code-copy');
-      if (!button) return;
-      const block = button.closest<HTMLElement>('.expressive-code');
-      if (!block) return;
-      void copyText(extractCode(block)).then((copied) => {
-        if (button.isConnected) setButtonState(button, copied ? 'copied' : 'failed');
-      });
-    };
+    document.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const button = target.closest<HTMLButtonElement>('.code-copy');
+        const block = button?.closest<HTMLElement>('.expressive-code');
+        if (!button || !block) return;
+        void copyCode(block).then((copied) => {
+          if (button.isConnected) setButtonState(button, copied ? 'copied' : 'failed');
+        });
+      },
+      { signal },
+    );
 
     const observer = new MutationObserver((records) => {
       for (const record of records) {
@@ -192,14 +147,12 @@ export function initCodeCopy(): void {
       }
     });
 
-    document.addEventListener('click', onClick);
     observer.observe(root, { childList: true, subtree: true });
     scan();
 
     return () => {
-      document.removeEventListener('click', onClick);
       observer.disconnect();
-      for (const resizeObserver of resizeObservers) resizeObserver.disconnect();
+      resizeObserver.disconnect();
     };
   });
 }

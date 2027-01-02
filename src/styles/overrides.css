@@ -508,15 +508,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 1;
+  opacity: 0;
   transition:
     opacity var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
 }
 
-.expressive-code .code-copy-icon.is-entering,
-.expressive-code .code-copy-icon.is-leaving {
-  opacity: 0;
+.expressive-code .code-copy[data-code-copy-state="copy"] .code-copy-icon[data-icon="copy"],
+.expressive-code .code-copy[data-code-copy-state="copied"] .code-copy-icon[data-icon="copied"],
+.expressive-code .code-copy[data-code-copy-state="failed"] .code-copy-icon[data-icon="failed"] {
+  opacity: 1;
 }
 
 .expressive-code .code-copy svg {
@@ -528,8 +529,7 @@
 .expressive-code .frame:hover .code-copy,
 .expressive-code .frame:focus-within .code-copy,
 .expressive-code .code-copy:focus-visible,
-.expressive-code .code-copy.is-copied,
-.expressive-code .code-copy.is-failed {
+.expressive-code .code-copy:not([data-code-copy-state="copy"]) {
   opacity: 1;
 }
 
