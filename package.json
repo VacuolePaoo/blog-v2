@@ -34,6 +34,7 @@
     "astro-icon": "^1.2.0",
     "astro-takumi": "^2.0.4",
     "expressive-code": "^0.44.4",
+    "github-slugger": "^2.0.0",
     "hast-util-to-html": "^9.0.7",
     "katex": "^0.19.4",
     "photoswipe": "^5.4.4",

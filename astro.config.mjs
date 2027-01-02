@@ -17,6 +17,7 @@ import { admonitionPlugin } from './src/plugins/admonition.ts';
 import { pluginCodeLanguageHeader } from './src/plugins/code-language-header.ts';
 import { codeLanguageIconsPlugin, getCodeLanguageIcons } from './src/plugins/code-language-icons.ts';
 import { externalLinksPlugin } from './src/plugins/external-links.ts';
+import { headingAnchorPlugin } from './src/plugins/heading-anchor.ts';
 import { katexPlugin } from './src/plugins/katex.ts';
 import { pluginLineHighlight } from './src/plugins/line-highlight.ts';
 
@@ -91,7 +92,7 @@ export default defineConfig({
         math: true,
       },
       mdastPlugins: [admonitionPlugin, katexPlugin],
-      hastPlugins: [externalLinksPlugin],
+      hastPlugins: [externalLinksPlugin, headingAnchorPlugin()],
     }),
   },
   integrations: [

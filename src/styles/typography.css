@@ -552,7 +552,6 @@
 
   & .heading-anchor {
     display: inline;
-    font-size: 0;
     color: var(--accent);
     font-family: inherit;
     font-weight: inherit;
@@ -563,7 +562,10 @@
     pointer-events: none;
   }
 
-  & .heading-anchor::before,
+  & .heading-anchor::before {
+    content: "#";
+  }
+
   & .heading-anchor::after {
     content: none;
   }
@@ -576,7 +578,6 @@
   & h4:focus-within .heading-anchor,
   & .heading-anchor:focus-visible {
     padding-left: 0.36em;
-    font-size: inherit;
     opacity: 1;
     pointer-events: auto;
   }
