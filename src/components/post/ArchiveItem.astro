@@ -6,14 +6,16 @@ import { getPostUrl } from '../../utils/url';
 
 interface Props {
   post: Post;
+  preload?: boolean;
 }
-const { post } = Astro.props;
+const { post, preload = false } = Astro.props;
 const category = getPostCategory(post);
 const categoryIcon = getCategoryIcon(category);
 ---
 <article>
   <a
     href={getPostUrl(post)}
+    data-swup-preload={preload ? '' : undefined}
     class="group grid min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-baseline gap-x-2 rounded-md py-2 active:bg-background-secondary sm:grid-cols-[5rem_auto_minmax(0,1fr)] sm:py-1.5"
   >
     <time

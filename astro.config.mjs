@@ -158,7 +158,7 @@ export default defineConfig({
       updateBodyClass: false,
       native: true,
       globalInstance: true,
-      preload: { hover: true, visible: false },
+      preload: { hover: true, visible: true },
     }),
   ],
 });

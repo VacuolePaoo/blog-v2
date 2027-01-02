@@ -5,6 +5,7 @@ import Toc from '../components/post/Toc.astro';
 import { getArchiveYearMeta, getSortedPosts, getTotalWordCount, groupPostsByYear } from '../utils/posts';
 
 const posts = await getSortedPosts();
+const preloadPostIds = new Set(posts.slice(0, 3).map((post) => post.id));
 const totalWords = getTotalWordCount(posts).toLocaleString('zh-CN');
 const description = `记录技术思考和生活感悟，共 ${posts.length}篇，累计 ${totalWords}字，按年份分组展示。`;
 const groups = groupPostsByYear(posts).map((group) => ({
@@ -39,7 +40,9 @@ const tocHeadings = groups.map((group) => ({
               </span>
             </h2>
             <div class="border-border-secondary space-y-2 border-l-2 pl-4 sm:pl-6">
-              {group.posts.map((post) => <ArchiveItem post={post} />)}
+              {group.posts.map((post) => (
+                <ArchiveItem post={post} preload={preloadPostIds.has(post.id)} />
+              ))}
             </div>
           </section>
         ))}
