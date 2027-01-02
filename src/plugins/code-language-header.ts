@@ -1,7 +1,7 @@
 import { definePlugin, type ExpressiveCodePlugin } from '@expressive-code/core';
 import type { Element, ElementContent } from '@expressive-code/core/hast';
 import { h } from '@expressive-code/core/hast';
-import { CODE_LANGUAGE_FALLBACK_ICON } from '../config/code-languages';
+import { iconsConfig } from '../config/icons';
 import { resolveCodeLanguage } from '../utils/code-language';
 import type { CodeLanguageIcon } from './code-language-icons';
 
@@ -55,7 +55,7 @@ export function pluginCodeLanguageHeader(icons: CodeLanguageIconMap): Expressive
         const dataLanguage = pre?.properties?.dataLanguage;
         const language = typeof dataLanguage === 'string' && dataLanguage ? dataLanguage : 'text';
         const meta = resolveCodeLanguage(language);
-        const icon = icons[meta.icon] ?? icons[CODE_LANGUAGE_FALLBACK_ICON];
+        const icon = icons[meta.icon] ?? icons[iconsConfig.codeLanguageFallback];
         if (!icon) return;
 
         header.children.unshift(createLanguageIcon(icon));
