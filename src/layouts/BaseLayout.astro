@@ -136,6 +136,7 @@ const siteJsonLd = getSiteJsonLd();
 
     <script>
       import { commentConfig } from '../config/site';
+      import { initTitleTransition } from '../utils/client/title-transition';
       import { initThemeController } from '../utils/client/theme';
       import { initActiveNav, initMobileMenu } from '../utils/client/nav-active';
       import { initLightbox } from '../utils/client/lightbox';
@@ -147,6 +148,7 @@ const siteJsonLd = getSiteJsonLd();
       import { initCustomScrollbar } from '../utils/client/scrollbar';
       import { initCodeCopy } from '../utils/client/code-copy';
 
+      initTitleTransition();
       initThemeController();
       initActiveNav();
       initMobileMenu();

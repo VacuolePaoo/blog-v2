@@ -156,6 +156,8 @@ export default defineConfig({
       animationClass: false,
       smoothScrolling: false,
       updateBodyClass: false,
+      native: true,
+      globalInstance: true,
       preload: { hover: true, visible: false },
     }),
   ],

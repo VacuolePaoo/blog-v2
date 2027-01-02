@@ -1,0 +1,98 @@
+/* 页面主体柔和淡入淡出，共享标题在此基础上做移动与缩放 */
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-image-pair(root) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  animation: vt-root-out var(--duration-normal) var(--ease-out) both;
+  mix-blend-mode: normal;
+  z-index: 0;
+}
+
+::view-transition-new(root) {
+  animation: vt-root-in var(--duration-normal) var(--ease-out) both;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+
+/* 共享文章标题：列表互切时最多三个标题同时参与，文章页标题沿用 post-title */
+::view-transition-group(post-title),
+::view-transition-group(post-title-2),
+::view-transition-group(post-title-3) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-in-out);
+  z-index: 1;
+}
+
+::view-transition-old(post-title),
+::view-transition-old(post-title-2),
+::view-transition-old(post-title-3),
+::view-transition-new(post-title),
+::view-transition-new(post-title-2),
+::view-transition-new(post-title-3) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-in-out);
+  animation-fill-mode: both;
+  transform-origin: left top;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(post-title),
+::view-transition-old(post-title-2),
+::view-transition-old(post-title-3) {
+  animation-name: vt-title-out;
+}
+
+::view-transition-new(post-title),
+::view-transition-new(post-title-2),
+::view-transition-new(post-title-3) {
+  animation-name: vt-title-in;
+}
+
+@keyframes vt-root-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-root-out {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 旧标题在起点迅速淡出，新标题按字号比例从起点尺寸接力，随后完整移动并放大落位 */
+@keyframes vt-title-out {
+  0% {
+    opacity: 1;
+  }
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-title-in {
+  0% {
+    opacity: 0;
+    transform: scale(var(--vt-title-new-scale, 1));
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

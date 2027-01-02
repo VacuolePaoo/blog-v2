@@ -41,7 +41,7 @@ const postJsonLd = getPostJsonLd(post);
   </Fragment>
   <article>
     <header class="mb-8">
-      <h1 class="type-article-title">
+      <h1 data-post-title class="type-article-title">
         {post.data.title}
         {post.data.draft && <span class="ml-2 align-baseline"><DraftBadge /></span>}
       </h1>

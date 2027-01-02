@@ -4,6 +4,7 @@
 @import "./fonts.css";
 @import "./typography.css";
 @import "./overrides.css";
+@import "./view-transitions.css";
 
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));

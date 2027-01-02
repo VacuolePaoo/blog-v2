@@ -22,6 +22,7 @@ const categoryIcon = getCategoryIcon(category);
     >{formatRowDate(post.data.published)}</time>
     <Icon name={categoryIcon} size={20} class="self-center text-text-second" aria-hidden="true" />
     <span
+      data-post-title
       class="type-item-title min-w-0 text-balance underline-offset-4 [overflow-wrap:anywhere] group-hover:underline"
     >
       <span class="sr-only">分类：{category} </span>
